@@ -60,7 +60,7 @@
     .app-shell {
       max-width: 980px;
       margin: 0 auto;
-      padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+      padding: 14px 16px calc(32px + env(safe-area-inset-bottom));
     }
 
     .topbar {
@@ -184,6 +184,42 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .sync-banner-text {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.45;
+    }
+
+    .sync-banner-side {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--line);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .sync-dot.live {
+      background: #2E9E6B;
+      box-shadow: 0 0 0 3px rgba(46, 158, 107, 0.18);
+    }
+
+    .sync-dot.warn {
+      background: var(--stamp);
+    }
+
+    .sync-dot.connecting {
+      background: var(--ink-muted);
+      animation: pulse 1.2s infinite;
     }
 
     .demo-banner strong {
@@ -954,37 +990,34 @@
       margin-top: 6px;
     }
 
-    .bottom-cta {
+    .empty-state-box {
+      text-align: center;
+    }
+
+    .empty-state-box .summary-sub {
+      margin-bottom: 12px;
+    }
+
+    .sync-toast {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
-      background: linear-gradient(to top, var(--bg) 75%, rgba(248, 246, 241, 0));
-      display: flex;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .bottom-cta {
-        background: linear-gradient(to top, var(--bg) 75%, rgba(20, 23, 21, 0));
-      }
-    }
-
-    .cta-link {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(18px + env(safe-area-inset-bottom));
       background: var(--ink);
       color: var(--bg);
-      text-decoration: none;
       font-size: 13px;
-      font-weight: 700;
-      padding: 10px 18px;
-      border-radius: 999px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      max-width: min(92vw, 560px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      z-index: 50;
+      display: none;
+      white-space: pre-line;
+    }
+
+    .sync-toast.show {
+      display: block;
     }
 
     .empty-state {
@@ -1020,13 +1053,21 @@
       <button id="tabVocab" class="subnav-btn" type="button">📖 반복 어휘장</button>
     </div>
 
-    <div class="demo-banner">
-      <span><strong>시안 체험:</strong> 주간 플래너랑 반복 어휘장을 오가며 눌러보고, <strong>선생님 관리</strong>에서 실시간 반영을 확인해 보세요.</span>
-      <button id="btnResetDemo" class="reset-link" type="button">예시 초기화</button>
+    <div class="demo-banner" id="syncBanner">
+      <span id="syncBannerText" class="sync-banner-text"><strong>Supabase 연결 확인 중…</strong></span>
+      <span class="sync-banner-side">
+        <span id="syncDot" class="sync-dot connecting"></span>
+        <button id="btnResetDemo" class="reset-link" type="button">예시 초기화</button>
+      </span>
     </div>
 
     <!-- 학생 뷰 -->
     <main id="studentView">
+      <div id="studentEmptyBox" class="card empty-state-box" style="display: none;">
+        <div class="section-title" style="justify-content: center;">등록된 학생이 없습니다</div>
+        <p class="summary-sub">Supabase DB가 비어 있습니다. 예시 학생 3명과 예시 계획·어휘를 채워 넣고 시작할 수 있어요.</p>
+        <button class="primary-btn btn-seed-demo" type="button">예시 데이터 채우기</button>
+      </div>
       <div id="studentSelectorStrip" class="student-strip"></div>
 
       <!-- 학생: 주간 플래너 -->
@@ -1138,6 +1179,11 @@
 
     <!-- 선생님 뷰 -->
     <main id="teacherView" style="display: none;">
+      <div id="teacherEmptyBox" class="card empty-state-box" style="display: none;">
+        <div class="section-title" style="justify-content: center;">등록된 학생이 없습니다</div>
+        <p class="summary-sub">Supabase DB가 비어 있습니다. 예시 학생 3명과 예시 계획·어휘를 채워 넣고 시작할 수 있어요.</p>
+        <button class="primary-btn teacher-btn btn-seed-demo" type="button">예시 데이터 채우기</button>
+      </div>
       <div class="teacher-grid">
         <section class="card">
           <div class="section-title">
@@ -1215,10 +1261,7 @@
     </main>
   </div>
 
-  <div class="bottom-cta">
-    <a class="cta-link" href="prompt:어휘장까지 넣은 시안 봤어! 수정할 점이나 다음 단계 얘기하자.">💬 시안 피드백 · 다음 단계</a>
-  </div>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function () {
       const DAYS = [
@@ -1239,6 +1282,25 @@
         { cat: '어휘', text: '필수 어휘·한자성어 20개 암기' }
       ];
       const STORAGE_PREFIX = 'jd_weekly_v4_';
+
+      // ── Supabase 연결 설정 ──────────────────────────────────────────
+      // publishable key는 공개용 키입니다. (secret / service_role 키는 절대 넣지 마세요)
+      const SUPABASE_URL = 'https://zjdmmlfozirkisuwacaf.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_BQFa2SmNp2uaNTZ0qkk_zA_snCba-rz';
+      const TEACHER_NAME = '안민정 선생님';
+
+      // sync.mode: 'local' = 이 브라우저(localStorage) 예시 모드, 'supabase' = DB 실시간 연동
+      // sync.phase: 'connecting' | 'live' | 'missing-tables' | 'error'
+      const sync = {
+        client: null,
+        mode: 'local',
+        phase: 'connecting',
+        realtime: 'idle', // 'idle' | 'connecting' | 'subscribed' | 'error'
+        message: '',
+        channel: null,
+        reloadTimer: null,
+        seeding: false
+      };
 
       const HANJA_DICT = {
         '제재': [
@@ -1340,12 +1402,34 @@
         editingTaskId: null,
         flashRevealed: false,
         hideMeanings: false,
-        students: []
+        students: [],
+        comments: []
       };
 
       function nowTime() {
         const d = new Date();
         return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function fmtTime(value) {
+        if (!value) return nowTime();
+        if (/^\d{2}:\d{2}$/.test(value)) return value;
+        const d = new Date(value);
+        if (isNaN(d.getTime())) return nowTime();
+        try {
+          return new Intl.DateTimeFormat('ko-KR', {
+            timeZone: 'Asia/Seoul',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }).format(d).replace(/^24/, '00');
+        } catch (e) {
+          return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+      }
+
+      function newId(prefix) {
+        return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
       }
 
       function loadStudents() {
@@ -1360,25 +1444,552 @@
           }
           loaded.push(JSON.parse(JSON.stringify(def)));
         }
+        loaded.forEach((s) => {
+          (s.vocab || []).forEach((v, i) => { if (typeof v.sortOrder !== 'number') v.sortOrder = i + 1; });
+        });
         state.students = loaded;
+        state.comments = [];
       }
 
       function saveStudent(student) {
         localStorage.setItem(STORAGE_PREFIX + student.id, JSON.stringify(student));
       }
 
-      function resetAll() {
-        for (const def of DEFAULT_STUDENTS) {
-          localStorage.removeItem(STORAGE_PREFIX + def.id);
+      function getActiveStudent() {
+        return state.students.find((s) => s.id === state.activeStudentId) || state.students[0] || null;
+      }
+
+      // ── Supabase 행 ↔ 앱 객체 변환 ───────────────────────────────────
+      function taskFromRow(r) {
+        return {
+          id: r.id,
+          day: r.day,
+          cat: r.cat,
+          text: r.text,
+          done: !!r.done,
+          by: r.by_role === 'teacher' ? 'teacher' : 'student',
+          editedByTeacher: !!r.edited_by_teacher,
+          updatedAt: fmtTime(r.updated_at),
+          sortOrder: Number(r.sort_order) || 0
+        };
+      }
+
+      function taskToRow(studentId, t, sortOrder) {
+        const order = (sortOrder !== undefined && sortOrder !== null && !isNaN(Number(sortOrder)))
+          ? Number(sortOrder)
+          : (t.sortOrder !== undefined ? Number(t.sortOrder) : Date.now());
+        return {
+          id: t.id,
+          student_id: studentId,
+          day: t.day,
+          cat: t.cat,
+          text: t.text,
+          done: !!t.done,
+          by_role: t.by === 'teacher' ? 'teacher' : 'student',
+          edited_by_teacher: !!t.editedByTeacher,
+          sort_order: order
+        };
+      }
+
+      function vocabFromRow(r) {
+        return {
+          id: r.id,
+          cat: r.cat,
+          word: r.word,
+          hanja: r.hanja || '',
+          hanjaDetail: r.hanja_detail || '',
+          meaning: r.meaning || '',
+          example: r.example || '',
+          mastered: !!r.mastered,
+          wrongCount: r.wrong_count || 0,
+          sortOrder: Number(r.sort_order) || 0
+        };
+      }
+
+      function vocabToRow(studentId, v) {
+        return {
+          id: v.id,
+          student_id: studentId,
+          cat: v.cat,
+          word: v.word,
+          hanja: v.hanja || '',
+          hanja_detail: v.hanjaDetail || '',
+          meaning: v.meaning || '',
+          example: v.example || '',
+          mastered: !!v.mastered,
+          wrong_count: v.wrongCount || 0,
+          sort_order: Number(v.sortOrder) || 0
+        };
+      }
+
+      // ── 상태 배너 / 토스트 ──────────────────────────────────────────
+      function setSyncBanner(kind, title, detail) {
+        const textEl = document.getElementById('syncBannerText');
+        const dot = document.getElementById('syncDot');
+        if (!textEl || !dot) return;
+        textEl.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.textContent = title;
+        textEl.appendChild(strong);
+        if (detail) textEl.appendChild(document.createTextNode(' ' + detail));
+        dot.className = 'sync-dot ' + kind;
+      }
+
+      function updateSyncBanner() {
+        if (sync.phase === 'connecting') {
+          setSyncBanner('connecting', 'Supabase 연결 확인 중…', '잠시만 기다려 주세요.');
+          return;
         }
-        state.editingTaskId = null;
-        state.flashRevealed = false;
-        loadStudents();
+        if (sync.phase === 'missing-tables') {
+          setSyncBanner('warn', 'Supabase 테이블 준비 필요:', 'SQL Editor에서 supabase-schema.sql을 실행하면 실시간 연동이 켜집니다. 지금은 이 브라우저의 예시 데이터로 동작합니다.');
+          return;
+        }
+        if (sync.phase === 'error') {
+          setSyncBanner('warn', '오프라인 예시 모드:', 'Supabase 연결에 실패했습니다' + (sync.message ? ' (' + sync.message + ')' : '') + '. 이 브라우저에만 저장됩니다.');
+          return;
+        }
+        // phase === 'live'
+        if (sync.realtime === 'subscribed') {
+          setSyncBanner('live', '실시간 동기화 중', 'Supabase에 저장되고 학생 화면·선생님 관리 화면에 바로 반영됩니다.');
+        } else if (sync.realtime === 'error') {
+          setSyncBanner('warn', 'DB 연결됨 · 실시간 채널 오류', (sync.message ? '(' + sync.message + ') ' : '') + '새로고침하면 최신 내용을 불러옵니다.');
+        } else {
+          setSyncBanner('connecting', 'DB 연결됨', '실시간 채널 연결 중…');
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        let el = document.getElementById('syncToast');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'syncToast';
+          el.className = 'sync-toast';
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
+      }
+
+      // ── Supabase 읽기 / 실시간 ───────────────────────────────────────
+      function isMissingTableError(err) {
+        if (!err) return false;
+        const code = String(err.code || '');
+        const msg = String(err.message || '');
+        return code === 'PGRST205' || code === '42P01' || code === 'PGRST106' || /Could not find the table|does not exist|schema cache/i.test(msg);
+      }
+
+      async function fetchAllFromDb() {
+        const c = sync.client;
+        const [sRes, tRes, vRes, cRes] = await Promise.all([
+          c.from('students').select('*').order('sort_order', { ascending: true }),
+          c.from('tasks').select('*').order('sort_order', { ascending: true }),
+          c.from('vocab_items').select('*').order('sort_order', { ascending: true }),
+          c.from('teacher_comments').select('*').order('created_at', { ascending: true })
+        ]);
+        const firstErr = sRes.error || tRes.error || vRes.error || cRes.error;
+        if (firstErr) throw firstErr;
+        return {
+          students: sRes.data || [],
+          tasks: tRes.data || [],
+          vocab: vRes.data || [],
+          comments: cRes.data || []
+        };
+      }
+
+      function applyDbData(data) {
+        const byId = {};
+        data.students.forEach((row) => {
+          byId[row.id] = {
+            id: row.id,
+            name: row.name,
+            grade: row.grade || '',
+            code: row.code || '',
+            sortOrder: Number(row.sort_order) || 0,
+            feedback: '',
+            tasks: [],
+            vocab: []
+          };
+        });
+        data.tasks.forEach((row) => {
+          const s = byId[row.student_id];
+          if (s) s.tasks.push(taskFromRow(row));
+        });
+        data.vocab.forEach((row) => {
+          const s = byId[row.student_id];
+          if (s) s.vocab.push(vocabFromRow(row));
+        });
+        Object.keys(byId).forEach((id) => {
+          byId[id].vocab.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+        });
+        state.comments = (data.comments || []).slice();
+        state.students = data.students.map((row) => byId[row.id]);
+        state.students.forEach((s) => recomputeFeedback(s.id));
+        if (!state.students.some((s) => s.id === state.activeStudentId)) {
+          state.activeStudentId = state.students.length ? state.students[0].id : null;
+        }
+      }
+
+      function findStudent(id) {
+        return state.students.find((s) => s.id === id) || null;
+      }
+
+      function recomputeFeedback(studentId) {
+        const s = findStudent(studentId);
+        if (!s) return;
+        let latest = null;
+        state.comments.forEach((c) => {
+          if (c.student_id !== studentId) return;
+          if (!latest || new Date(c.created_at).getTime() >= new Date(latest.created_at).getTime()) latest = c;
+        });
+        s.feedback = latest ? (latest.body || '') : '';
+      }
+
+      function handleStudentEvent(payload) {
+        const row = payload.eventType === 'DELETE' ? payload.old : payload.new;
+        if (!row || !row.id) return;
+        if (payload.eventType === 'DELETE') {
+          const idx = state.students.findIndex((s) => s.id === row.id);
+          if (idx > -1) state.students.splice(idx, 1);
+          state.comments = state.comments.filter((c) => c.student_id !== row.id);
+          if (state.activeStudentId === row.id) {
+            state.activeStudentId = state.students.length ? state.students[0].id : null;
+          }
+        } else {
+          let s = findStudent(row.id);
+          if (!s) {
+            s = { id: row.id, name: row.name, grade: row.grade || '', code: row.code || '', sortOrder: Number(row.sort_order) || 0, feedback: '', tasks: [], vocab: [] };
+            state.students.push(s);
+          } else {
+            s.name = row.name;
+            s.grade = row.grade || '';
+            s.code = row.code || '';
+            s.sortOrder = Number(row.sort_order) || 0;
+          }
+          state.students.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+          if (!state.activeStudentId) state.activeStudentId = s.id;
+          recomputeFeedback(row.id);
+        }
         render();
       }
 
-      function getActiveStudent() {
-        return state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
+      function handleTaskEvent(payload) {
+        const row = payload.eventType === 'DELETE' ? payload.old : payload.new;
+        if (!row || !row.id) return;
+        if (payload.eventType === 'DELETE') {
+          state.students.forEach((s) => { s.tasks = s.tasks.filter((t) => t.id !== row.id); });
+        } else {
+          const s = findStudent(payload.new.student_id);
+          if (!s) return;
+          const mapped = taskFromRow(payload.new);
+          const idx = s.tasks.findIndex((t) => t.id === mapped.id);
+          if (idx > -1) s.tasks[idx] = mapped;
+          else s.tasks.push(mapped);
+        }
+        render();
+      }
+
+      function handleVocabEvent(payload) {
+        const row = payload.eventType === 'DELETE' ? payload.old : payload.new;
+        if (!row || !row.id) return;
+        if (payload.eventType === 'DELETE') {
+          state.students.forEach((s) => { s.vocab = (s.vocab || []).filter((v) => v.id !== row.id); });
+        } else {
+          const s = findStudent(payload.new.student_id);
+          if (!s) return;
+          const mapped = vocabFromRow(payload.new);
+          const idx = (s.vocab || []).findIndex((v) => v.id === mapped.id);
+          if (idx > -1) s.vocab[idx] = mapped;
+          else s.vocab.push(mapped);
+          s.vocab.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+        }
+        render();
+      }
+
+      function handleCommentEvent(payload) {
+        const row = payload.eventType === 'DELETE' ? payload.old : payload.new;
+        if (!row || !row.id) return;
+        if (payload.eventType === 'DELETE') {
+          state.comments = state.comments.filter((c) => c.id !== row.id);
+        } else {
+          const idx = state.comments.findIndex((c) => c.id === row.id);
+          if (idx > -1) state.comments[idx] = row;
+          else state.comments.push(row);
+        }
+        if (row.student_id) recomputeFeedback(row.student_id);
+        render();
+      }
+
+      function subscribeRealtime() {
+        if (!sync.client) return;
+        if (sync.channel) {
+          try { sync.client.removeChannel(sync.channel); } catch (e) {}
+          sync.channel = null;
+        }
+        sync.realtime = 'connecting';
+        updateSyncBanner();
+        try {
+          const ch = sync.client
+            .channel('jd-planner-' + Math.random().toString(36).slice(2, 8))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'students' }, handleStudentEvent)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, handleTaskEvent)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'vocab_items' }, handleVocabEvent)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'teacher_comments' }, handleCommentEvent);
+          sync.channel = ch;
+          ch.subscribe((status, err) => {
+            if (status === 'SUBSCRIBED') {
+              sync.realtime = 'subscribed';
+              sync.message = '';
+            } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+              sync.realtime = 'error';
+              sync.message = (err && (err.message || err.msg)) ? (err.message || err.msg) : status;
+            } else if (status === 'CLOSED') {
+              sync.realtime = 'idle';
+            }
+            updateSyncBanner();
+          });
+        } catch (e) {
+          sync.realtime = 'error';
+          sync.message = e && e.message ? e.message : String(e);
+          updateSyncBanner();
+        }
+      }
+
+      // ── Supabase 쓰기 ──────────────────────────────────────────────
+      function scheduleReloadFromDb() {
+        clearTimeout(sync.reloadTimer);
+        sync.reloadTimer = setTimeout(async () => {
+          if (sync.mode !== 'supabase' || !sync.client) return;
+          try {
+            const data = await fetchAllFromDb();
+            applyDbData(data);
+            render();
+          } catch (e) {}
+        }, 400);
+      }
+
+      async function runDbWrite(label, fn) {
+        if (sync.mode !== 'supabase' || !sync.client) return true;
+        try {
+          const res = await fn(sync.client);
+          if (res && res.error) throw res.error;
+          return true;
+        } catch (e) {
+          const msg = (e && e.message) ? e.message : String(e);
+          showToast('⚠️ ' + label + ' 실패: ' + msg);
+          scheduleReloadFromDb();
+          return false;
+        }
+      }
+
+      function nextTaskSortOrder(student) {
+        let max = 0;
+        (student.tasks || []).forEach((t) => { if ((t.sortOrder || 0) > max) max = t.sortOrder || 0; });
+        return Math.max(max + 1, Date.now());
+      }
+
+      function persistTask(student, task) {
+        if (sync.mode !== 'supabase') { saveStudent(student); return; }
+        const row = taskToRow(student.id, task, task.sortOrder);
+        runDbWrite('계획 저장', (c) => c.from('tasks').upsert(row, { onConflict: 'id' }));
+      }
+
+      function persistTasks(student, tasks) {
+        if (sync.mode !== 'supabase') { saveStudent(student); return; }
+        const rows = tasks.map((t) => taskToRow(student.id, t, t.sortOrder));
+        if (!rows.length) return;
+        runDbWrite('계획 저장', (c) => c.from('tasks').upsert(rows, { onConflict: 'id' }));
+      }
+
+      function persistDeleteTask(student, taskId) {
+        if (sync.mode !== 'supabase') { saveStudent(student); return; }
+        runDbWrite('계획 삭제', (c) => c.from('tasks').delete().eq('id', taskId));
+      }
+
+      function persistVocab(student, item) {
+        if (sync.mode !== 'supabase') { saveStudent(student); return; }
+        runDbWrite('어휘 저장', (c) => c.from('vocab_items').upsert(vocabToRow(student.id, item), { onConflict: 'id' }));
+      }
+
+      function persistVocabReset(student) {
+        if (sync.mode !== 'supabase') { saveStudent(student); return; }
+        runDbWrite('어휘 복습 초기화', (c) => c.from('vocab_items').update({ mastered: false }).eq('student_id', student.id));
+      }
+
+      function persistFeedback(student, body) {
+        if (sync.mode !== 'supabase') { saveStudent(student); return; }
+        const row = {
+          id: newId('c'),
+          student_id: student.id,
+          author: TEACHER_NAME,
+          body: body || '',
+          created_at: new Date().toISOString()
+        };
+        // 낙관적 반영 (실시간 INSERT 이벤트가 오면 같은 id로 대체됨)
+        state.comments.push(row);
+        runDbWrite('코멘트 저장', (c) => c.from('teacher_comments').insert({
+          id: row.id, student_id: row.student_id, author: row.author, body: row.body, created_at: row.created_at
+        }));
+      }
+
+      // ── 예시 데이터 시드 ────────────────────────────────────────────
+      function buildSeed() {
+        const students = [];
+        const tasks = [];
+        const vocab = [];
+        const comments = [];
+        DEFAULT_STUDENTS.forEach((def, i) => {
+          students.push({ id: def.id, name: def.name, grade: def.grade, code: def.code, sort_order: i + 1 });
+          def.tasks.forEach((t, ti) => {
+            tasks.push({
+              id: t.id, student_id: def.id, day: t.day, cat: t.cat, text: t.text,
+              done: !!t.done, by_role: t.by === 'teacher' ? 'teacher' : 'student',
+              edited_by_teacher: !!t.editedByTeacher, sort_order: ti + 1
+            });
+          });
+          def.vocab.forEach((v, vi) => {
+            vocab.push({
+              id: def.id + '_' + v.id, student_id: def.id, cat: v.cat, word: v.word,
+              hanja: v.hanja || '', hanja_detail: v.hanjaDetail || '', meaning: v.meaning || '',
+              example: v.example || '', mastered: !!v.mastered, wrong_count: v.wrongCount || 0,
+              sort_order: vi + 1
+            });
+          });
+          comments.push({ id: 'c_seed_' + def.id, student_id: def.id, author: TEACHER_NAME, body: def.feedback || '' });
+        });
+        return { students, tasks, vocab, comments };
+      }
+
+      async function seedDb(ignoreDuplicates) {
+        if (!sync.client) return false;
+        const items = buildSeed();
+        const c = sync.client;
+        const options = ignoreDuplicates ? { onConflict: 'id', ignoreDuplicates: true } : { onConflict: 'id' };
+        try {
+          const results = await Promise.all([
+            c.from('students').upsert(items.students, options),
+            c.from('tasks').upsert(items.tasks, options),
+            c.from('vocab_items').upsert(items.vocab, options),
+            c.from('teacher_comments').upsert(items.comments, options)
+          ]);
+          const failed = results.find((r) => r && r.error);
+          if (failed) {
+            showToast('⚠️ 예시 데이터 저장 실패: ' + (failed.error.message || failed.error));
+            return false;
+          }
+          return true;
+        } catch (e) {
+          showToast('⚠️ 예시 데이터 저장 실패: ' + (e && e.message ? e.message : e));
+          return false;
+        }
+      }
+
+      async function handleSeedClick() {
+        if (sync.seeding) return;
+        if (sync.mode !== 'supabase') { resetAll(); return; }
+        sync.seeding = true;
+        try {
+          const ok = await seedDb(false);
+          if (ok) {
+            try { applyDbData(await fetchAllFromDb()); } catch (e) {}
+            showToast('예시 데이터를 채워 넣었습니다.');
+            render();
+          }
+        } finally {
+          sync.seeding = false;
+        }
+      }
+
+      // ── 초기화 버튼 ─────────────────────────────────────────────────
+      async function resetAll() {
+        state.editingTaskId = null;
+        state.flashRevealed = false;
+        if (sync.mode !== 'supabase') {
+          for (const def of DEFAULT_STUDENTS) {
+            localStorage.removeItem(STORAGE_PREFIX + def.id);
+          }
+          loadStudents();
+          render();
+          return;
+        }
+        const okConfirm = window.confirm('Supabase에 저장된 학생·계획·어휘·코멘트를 모두 지우고 예시 데이터로 되돌립니다. 계속할까요?');
+        if (!okConfirm) return;
+        const c = sync.client;
+        const deleted = await runDbWrite('예시 초기화(삭제)', async () => {
+          const r1 = await c.from('tasks').delete().neq('id', '');
+          if (r1.error) return r1;
+          const r2 = await c.from('vocab_items').delete().neq('id', '');
+          if (r2.error) return r2;
+          const r3 = await c.from('teacher_comments').delete().neq('id', '');
+          if (r3.error) return r3;
+          return await c.from('students').delete().neq('id', '');
+        });
+        if (!deleted) return;
+        const seeded = await seedDb(false);
+        if (!seeded) return;
+        try {
+          applyDbData(await fetchAllFromDb());
+          state.activeStudentId = state.students.length ? state.students[0].id : null;
+        } catch (e) {}
+        showToast('예시 데이터로 초기화했습니다.');
+        render();
+      }
+
+      // ── 앱 시작: 로컬로 먼저 그린 뒤 Supabase 연결 ───────────────────
+      async function initApp() {
+        try { loadStudents(); } catch (e) { state.students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS)); }
+        render();
+        updateSyncBanner();
+
+        const lib = window.supabase;
+        if (!lib || typeof lib.createClient !== 'function') {
+          sync.phase = 'error';
+          sync.message = 'supabase-js 라이브러리를 불러오지 못했습니다';
+          updateSyncBanner();
+          return;
+        }
+        try {
+          sync.client = lib.createClient(SUPABASE_URL, SUPABASE_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+          });
+        } catch (e) {
+          sync.phase = 'error';
+          sync.message = e && e.message ? e.message : String(e);
+          updateSyncBanner();
+          return;
+        }
+
+        let data;
+        try {
+          data = await fetchAllFromDb();
+        } catch (e) {
+          if (isMissingTableError(e)) {
+            sync.phase = 'missing-tables';
+          } else {
+            sync.phase = 'error';
+            sync.message = e && e.message ? e.message : String(e);
+          }
+          updateSyncBanner();
+          return;
+        }
+
+        sync.mode = 'supabase';
+        sync.phase = 'live';
+        applyDbData(data);
+        updateSyncBanner();
+        render();
+
+        // DB가 완전히 비어 있으면 첫 실행 시드 (이미 있으면 건드리지 않음)
+        if (!state.students.length) {
+          const seeded = await seedDb(true);
+          if (seeded) {
+            try { applyDbData(await fetchAllFromDb()); } catch (e) {}
+            render();
+          }
+        }
+        subscribeRealtime();
       }
 
       function calcRate(items, key) {
@@ -1463,7 +2074,7 @@
         checkBtn.addEventListener('click', () => {
           task.done = !task.done;
           task.updatedAt = nowTime();
-          saveStudent(student);
+          persistTask(student, task);
           render();
         });
 
@@ -1514,7 +2125,7 @@
               task.text = nextText;
               task.editedByTeacher = true;
               task.updatedAt = nowTime();
-              saveStudent(student);
+              persistTask(student, task);
             }
             state.editingTaskId = null;
             render();
@@ -1550,7 +2161,7 @@
         delBtn.textContent = '삭제';
         delBtn.addEventListener('click', () => {
           student.tasks = student.tasks.filter((t) => t.id !== task.id);
-          saveStudent(student);
+          persistDeleteTask(student, task.id);
           render();
         });
         actions.appendChild(delBtn);
@@ -1637,7 +2248,7 @@
           resetBtn.addEventListener('click', () => {
             student.vocab.forEach((v) => { v.mastered = false; });
             state.flashRevealed = false;
-            saveStudent(student);
+            persistVocabReset(student);
             render();
           });
           flashBox.appendChild(doneTitle);
@@ -1706,8 +2317,11 @@
               const [moved] = student.vocab.splice(idx, 1);
               student.vocab.push(moved);
             }
+            let maxOrder = 0;
+            student.vocab.forEach((v) => { if ((v.sortOrder || 0) > maxOrder) maxOrder = v.sortOrder || 0; });
+            current.sortOrder = maxOrder + 1;
             state.flashRevealed = false;
-            saveStudent(student);
+            persistVocab(student, current);
             render();
           });
 
@@ -1718,7 +2332,7 @@
           okBtn.addEventListener('click', () => {
             current.mastered = true;
             state.flashRevealed = false;
-            saveStudent(student);
+            persistVocab(student, current);
             render();
           });
 
@@ -1770,7 +2384,7 @@
           toggleBtn.textContent = v.mastered ? '암기완료' : '반복중';
           toggleBtn.addEventListener('click', () => {
             v.mastered = !v.mastered;
-            saveStudent(student);
+            persistVocab(student, v);
             render();
           });
 
@@ -1782,6 +2396,17 @@
 
       function renderStudentView() {
         const strip = document.getElementById('studentSelectorStrip');
+        const emptyBox = document.getElementById('studentEmptyBox');
+        if (!state.students.length) {
+          strip.innerHTML = '';
+          strip.style.display = 'none';
+          emptyBox.style.display = 'block';
+          document.getElementById('studentPlannerPane').style.display = 'none';
+          document.getElementById('studentVocabPane').style.display = 'none';
+          return;
+        }
+        emptyBox.style.display = 'none';
+        strip.style.display = 'flex';
         strip.innerHTML = '';
         state.students.forEach((s) => {
           const btn = document.createElement('button');
@@ -1804,6 +2429,7 @@
         });
 
         const student = getActiveStudent();
+        if (!student) return;
         document.getElementById('studentPlannerPane').style.display = state.tab === 'planner' ? 'block' : 'none';
         document.getElementById('studentVocabPane').style.display = state.tab === 'vocab' ? 'block' : 'none';
 
@@ -1851,17 +2477,19 @@
           btn.className = 'quick-chip-btn';
           btn.textContent = '+ ' + p.cat + ' 기본';
           btn.addEventListener('click', () => {
-            student.tasks.push({
-              id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            const newTask = {
+              id: newId('t'),
               day: state.selectedDay,
               cat: p.cat,
               text: p.text,
               done: false,
               by: 'student',
               editedByTeacher: false,
-              updatedAt: nowTime()
-            });
-            saveStudent(student);
+              updatedAt: nowTime(),
+              sortOrder: nextTaskSortOrder(student)
+            };
+            student.tasks.push(newTask);
+            persistTask(student, newTask);
             render();
           });
           presetBox.appendChild(btn);
@@ -1872,8 +2500,18 @@
 
       function renderTeacherView() {
         const roster = document.getElementById('teacherRosterList');
+        const emptyBox = document.getElementById('teacherEmptyBox');
+        if (!state.students.length) {
+          roster.innerHTML = '';
+          emptyBox.style.display = 'block';
+          document.getElementById('teacherPlannerPane').style.display = 'none';
+          document.getElementById('teacherVocabPane').style.display = 'none';
+          document.getElementById('teacherSummaryCount').textContent = '';
+          return;
+        }
+        emptyBox.style.display = 'none';
         roster.innerHTML = '';
-        document.getElementById('teacherSummaryCount').textContent = state.students.length + '명 시범 운영';
+        document.getElementById('teacherSummaryCount').textContent = state.students.length + '명 ' + (sync.mode === 'supabase' ? '실시간 연동' : '시범 운영');
 
         state.students.forEach((s) => {
           const rate = state.tab === 'planner' ? calcRate(s.tasks, 'done') : calcRate(s.vocab || [], 'mastered');
@@ -1922,6 +2560,7 @@
         });
 
         const student = getActiveStudent();
+        if (!student) return;
         document.getElementById('teacherPlannerPane').style.display = state.tab === 'planner' ? 'block' : 'none';
         document.getElementById('teacherVocabPane').style.display = state.tab === 'vocab' ? 'block' : 'none';
 
@@ -1972,7 +2611,8 @@
         document.getElementById('teacherDetailTitle').textContent = student.name + ' (' + student.grade + ') 주간 현황';
         document.getElementById('teacherDetailRate').textContent = '주간 달성률 ' + calcRate(student.tasks, 'done') + '%';
         document.getElementById('teacherAddTitle').textContent = '12/' + dayInfo.dateNum + ' (' + dayInfo.label + ')에 과제 직접 추가';
-        document.getElementById('teacherFeedbackInput').value = student.feedback || '';
+        const fbInput = document.getElementById('teacherFeedbackInput');
+        if (document.activeElement !== fbInput) fbInput.value = student.feedback || '';
 
         renderCategories('teacherCatRow', state.teacherCat, (cat) => {
           state.teacherCat = cat;
@@ -2039,12 +2679,15 @@
         const from = Math.min(startNum, endNum);
         const to = Math.min(Math.max(startNum, endNum), from + 29);
         const student = getActiveStudent();
+        if (!student) return;
         const startDayIdx = DAYS.findIndex((d) => d.key === state.selectedDay);
+        const batchTasks = [];
+        let batchOrder = nextTaskSortOrder(student);
 
         for (let n = from; n <= to; n++) {
           const offset = n - from;
           const dayIdx = spreadMode === 'spread' ? ((startDayIdx + offset) % DAYS.length) : startDayIdx;
-          student.tasks.push({
+          const newTask = {
             id: 't_' + Date.now() + '_' + n + '_' + Math.random().toString(36).slice(2, 5),
             day: DAYS[dayIdx].key,
             cat: '인강',
@@ -2052,13 +2695,16 @@
             done: false,
             by: 'student',
             editedByTeacher: false,
-            updatedAt: nowTime()
-          });
+            updatedAt: nowTime(),
+            sortOrder: batchOrder++
+          };
+          student.tasks.push(newTask);
+          batchTasks.push(newTask);
         }
         nameEl.value = '';
         document.getElementById('batchLecturePanel').style.display = 'none';
         document.getElementById('btnToggleBatch').textContent = '+ 인강 여러 강 한 번에';
-        saveStudent(student);
+        persistTasks(student, batchTasks);
         render();
       });
 
@@ -2068,18 +2714,21 @@
         const text = input.value.trim();
         if (!text) return;
         const student = getActiveStudent();
-        student.tasks.push({
-          id: 't_' + Date.now(),
+        if (!student) return;
+        const newTask = {
+          id: newId('t'),
           day: state.selectedDay,
           cat: state.studentCat,
           text: text,
           done: false,
           by: 'student',
           editedByTeacher: false,
-          updatedAt: nowTime()
-        });
+          updatedAt: nowTime(),
+          sortOrder: nextTaskSortOrder(student)
+        };
+        student.tasks.push(newTask);
         input.value = '';
-        saveStudent(student);
+        persistTask(student, newTask);
         render();
       });
 
@@ -2155,8 +2804,11 @@
 
           card.addEventListener('click', () => {
             const student = getActiveStudent();
-            student.vocab.unshift({
-              id: 'v_' + Date.now(),
+            if (!student) return;
+            let minOrder = 0;
+            (student.vocab || []).forEach((v) => { minOrder = Math.min(minOrder, v.sortOrder || 0); });
+            const newVocab = {
+              id: newId('v'),
               cat: entry.cat,
               word: entry.word,
               hanja: entry.hanja,
@@ -2164,11 +2816,13 @@
               meaning: entry.meaning,
               example: '',
               mastered: false,
-              wrongCount: 0
-            });
+              wrongCount: 0,
+              sortOrder: minOrder - 1
+            };
+            student.vocab.unshift(newVocab);
             document.getElementById('vocabSearchInput').value = '';
             box.innerHTML = '';
-            saveStudent(student);
+            persistVocab(student, newVocab);
             render();
           });
 
@@ -2194,18 +2848,23 @@
         const m = mEl.value.trim();
         if (!w || !m) return;
         const student = getActiveStudent();
-        student.vocab.unshift({
-          id: 'v_' + Date.now(),
+        if (!student) return;
+        let minOrder = 0;
+        (student.vocab || []).forEach((v) => { minOrder = Math.min(minOrder, v.sortOrder || 0); });
+        const newVocab = {
+          id: newId('v'),
           cat: cEl.value,
           word: w,
           meaning: m,
           example: '',
           mastered: false,
-          wrongCount: 0
-        });
+          wrongCount: 0,
+          sortOrder: minOrder - 1
+        };
+        student.vocab.unshift(newVocab);
         wEl.value = '';
         mEl.value = '';
-        saveStudent(student);
+        persistVocab(student, newVocab);
         render();
       });
 
@@ -2213,8 +2872,9 @@
         e.preventDefault();
         const input = document.getElementById('teacherFeedbackInput');
         const student = getActiveStudent();
+        if (!student) return;
         student.feedback = input.value.trim();
-        saveStudent(student);
+        persistFeedback(student, student.feedback);
         render();
       });
 
@@ -2224,23 +2884,29 @@
         const text = input.value.trim();
         if (!text) return;
         const student = getActiveStudent();
-        student.tasks.push({
-          id: 't_' + Date.now(),
+        if (!student) return;
+        const newTask = {
+          id: newId('t'),
           day: state.selectedDay,
           cat: state.teacherCat,
           text: text,
           done: false,
           by: 'teacher',
           editedByTeacher: false,
-          updatedAt: nowTime()
-        });
+          updatedAt: nowTime(),
+          sortOrder: nextTaskSortOrder(student)
+        };
+        student.tasks.push(newTask);
         input.value = '';
-        saveStudent(student);
+        persistTask(student, newTask);
         render();
       });
 
-      loadStudents();
-      render();
+      document.querySelectorAll('.btn-seed-demo').forEach((btn) => {
+        btn.addEventListener('click', handleSeedClick);
+      });
+
+      initApp();
     })();
   </script>
 </body>
