@@ -913,7 +913,6 @@
 
     .vocab-row.mastered {
       background: var(--surface-soft);
-      opacity: 0.8;
     }
 
     .vocab-word-title {
@@ -928,9 +927,139 @@
       margin-top: 2px;
     }
 
+    .vocab-hanja-detail {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
     .vocab-meaning-hidden {
       filter: blur(5px);
       user-select: none;
+    }
+
+    .vocab-row-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .vocab-mini-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    .vocab-mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .vocab-mini-btn.accent {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .vocab-mini-btn.danger {
+      border-color: transparent;
+      background: var(--stamp-soft);
+      color: var(--stamp);
+    }
+
+    /* 어휘장 암기 완료 보관함 */
+    .vocab-archive {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .archive-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 15px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface) 72%);
+      color: var(--ink);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .archive-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .archive-stamp {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .archive-head-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .archive-title {
+      font-family: 'Hahmlet', serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .archive-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .archive-toggle-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .archive-body {
+      padding: 0 15px 15px;
+    }
+
+    .archive-empty {
+      text-align: center;
+      padding: 16px 10px 6px;
+      color: var(--ink-muted);
+      font-size: 12.5px;
     }
 
     .teacher-grid {
@@ -1335,10 +1464,24 @@
 
         <section class="card">
           <div class="section-title">
-            <span>전체 어휘 목록</span>
+            <span id="studentVocabListTitle">학습 중인 어휘 목록</span>
             <button id="btnToggleHideMeanings" class="view-all-btn" type="button">뜻 가리기</button>
           </div>
           <div id="studentVocabList" class="task-list"></div>
+        </section>
+
+        <section class="card vocab-archive" id="vocabArchiveSection">
+          <button id="btnToggleVocabArchive" class="archive-head" type="button" aria-expanded="true" aria-controls="masteredVocabList">
+            <span class="archive-head-left">
+              <span class="archive-stamp" aria-hidden="true">✓</span>
+              <span class="archive-head-text">
+                <span id="vocabArchiveTitle" class="archive-title">암기 완료 단어 (0개)</span>
+                <span class="archive-sub">외운 단어만 따로 모아 둔 보관함</span>
+              </span>
+            </span>
+            <span id="vocabArchiveToggleText" class="archive-toggle-text">접기 ▾</span>
+          </button>
+          <div id="masteredVocabList" class="task-list archive-body"></div>
         </section>
       </div>
     </main>
@@ -1633,6 +1776,7 @@
         editingTaskId: null,
         flashRevealed: false,
         hideMeanings: false,
+        vocabArchiveOpen: true,
         teacherUnlocked: false,
         students: [],
         comments: []
@@ -2238,6 +2382,36 @@
         runDbWrite('어휘 복습 초기화', (c) => c.from('vocab_items').update({ mastered: false }).eq('student_id', student.id));
       }
 
+      async function deleteVocab(student, item) {
+        if (!student || !item) return;
+        const okConfirm = window.confirm(
+          '「' + item.word + '」 단어를 어휘장에서 삭제할까요?\n삭제한 단어는 되돌릴 수 없어요.'
+        );
+        if (!okConfirm) return;
+
+        const studentId = student.id;
+        const backup = (student.vocab || []).slice();
+        student.vocab = (student.vocab || []).filter((v) => v.id !== item.id);
+        state.flashRevealed = false;
+        render();
+
+        if (sync.mode !== 'supabase') {
+          saveStudent(student);
+          showToast('「' + item.word + '」 단어를 삭제했어요.');
+          return;
+        }
+
+        const deleted = await runDbWrite('어휘 삭제', (c) => c.from('vocab_items').delete().eq('id', item.id));
+        if (!deleted) {
+          const target = findStudent(studentId);
+          if (target) target.vocab = backup;
+          render();
+          return;
+        }
+        showToast('「' + item.word + '」 단어를 삭제했어요.');
+        scheduleReloadFromDb();
+      }
+
       function persistFeedback(student, body) {
         if (sync.mode !== 'supabase') { saveStudent(student); return; }
         const row = {
@@ -2771,17 +2945,28 @@
         hideBtn.className = 'view-all-btn' + (state.hideMeanings ? ' active' : '');
         hideBtn.textContent = state.hideMeanings ? '뜻 보이기' : '뜻 가리기';
 
+        document.getElementById('studentVocabListTitle').textContent = '학습 중인 어휘 목록 (' + pendingList.length + '개)';
+
         const list = document.getElementById('studentVocabList');
         list.innerHTML = '';
-        vocab.forEach((v) => {
+        if (!pendingList.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = vocab.length
+            ? '학습 중인 단어가 없어요. 암기 완료한 단어는 아래 보관함에서 다시 학습할 수 있어요.'
+            : '아직 등록된 어휘가 없어요. 위에서 모르는 단어를 검색해 추가해 보세요.';
+          list.appendChild(empty);
+        }
+        pendingList.forEach((v) => {
           const row = document.createElement('div');
-          row.className = 'vocab-row' + (v.mastered ? ' mastered' : '');
+          row.className = 'vocab-row';
 
           const left = document.createElement('div');
           left.style.minWidth = '0';
           const top = document.createElement('div');
           top.style.display = 'flex';
           top.style.alignItems = 'center';
+          top.style.flexWrap = 'wrap';
           top.style.gap = '6px';
           const tag = document.createElement('span');
           tag.className = 'tag';
@@ -2799,19 +2984,111 @@
           left.appendChild(top);
           left.appendChild(m);
 
-          const toggleBtn = document.createElement('button');
-          toggleBtn.type = 'button';
-          toggleBtn.className = 'reset-link';
-          toggleBtn.textContent = v.mastered ? '암기완료' : '반복중';
-          toggleBtn.addEventListener('click', () => {
-            v.mastered = !v.mastered;
+          const actions = document.createElement('div');
+          actions.className = 'vocab-row-actions';
+
+          const okBtn = document.createElement('button');
+          okBtn.type = 'button';
+          okBtn.className = 'vocab-mini-btn accent';
+          okBtn.textContent = '외웠어요';
+          okBtn.addEventListener('click', () => {
+            v.mastered = true;
+            state.flashRevealed = false;
             persistVocab(student, v);
             render();
+            showToast(withObjectParticle(v.word) + ' 암기 완료 보관함으로 옮겼어요.');
           });
 
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'vocab-mini-btn danger';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => { deleteVocab(student, v); });
+
+          actions.appendChild(okBtn);
+          actions.appendChild(delBtn);
+
           row.appendChild(left);
-          row.appendChild(toggleBtn);
+          row.appendChild(actions);
           list.appendChild(row);
+        });
+
+        // ── 암기 완료 단어 보관함 ──
+        const masteredList = vocab.filter((v) => v.mastered);
+        document.getElementById('vocabArchiveTitle').textContent = '암기 완료 단어 (' + masteredList.length + '개)';
+        const archiveHead = document.getElementById('btnToggleVocabArchive');
+        const archiveToggleText = document.getElementById('vocabArchiveToggleText');
+        const archiveBody = document.getElementById('masteredVocabList');
+        archiveHead.setAttribute('aria-expanded', state.vocabArchiveOpen ? 'true' : 'false');
+        archiveToggleText.textContent = state.vocabArchiveOpen ? '접기 ▾' : '펼치기 ▸';
+        archiveBody.style.display = state.vocabArchiveOpen ? 'flex' : 'none';
+        archiveBody.innerHTML = '';
+
+        if (!masteredList.length) {
+          const empty = document.createElement('div');
+          empty.className = 'archive-empty';
+          empty.textContent = '아직 암기 완료한 단어가 없어요. 「외웠어요」를 누른 단어가 이곳에 따로 모여요.';
+          archiveBody.appendChild(empty);
+        }
+        masteredList.forEach((v) => {
+          const row = document.createElement('div');
+          row.className = 'vocab-row mastered';
+
+          const left = document.createElement('div');
+          left.style.minWidth = '0';
+          const top = document.createElement('div');
+          top.style.display = 'flex';
+          top.style.alignItems = 'center';
+          top.style.flexWrap = 'wrap';
+          top.style.gap = '6px';
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = v.cat;
+          const w = document.createElement('span');
+          w.className = 'vocab-word-title';
+          w.textContent = v.word + (v.hanja ? (' (' + v.hanja + ')') : '');
+          top.appendChild(tag);
+          top.appendChild(w);
+          left.appendChild(top);
+
+          if (v.hanjaDetail) {
+            const hd = document.createElement('div');
+            hd.className = 'vocab-hanja-detail';
+            hd.textContent = v.hanjaDetail;
+            left.appendChild(hd);
+          }
+          const m = document.createElement('div');
+          m.className = 'vocab-meaning-text';
+          m.textContent = v.meaning;
+          left.appendChild(m);
+
+          const actions = document.createElement('div');
+          actions.className = 'vocab-row-actions';
+
+          const againBtn = document.createElement('button');
+          againBtn.type = 'button';
+          againBtn.className = 'vocab-mini-btn accent';
+          againBtn.textContent = '다시 학습';
+          againBtn.addEventListener('click', () => {
+            v.mastered = false;
+            state.flashRevealed = false;
+            persistVocab(student, v);
+            render();
+            showToast(withObjectParticle(v.word) + ' 다시 학습 목록으로 옮겼어요.');
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'vocab-mini-btn danger';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => { deleteVocab(student, v); });
+
+          actions.appendChild(againBtn);
+          actions.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          archiveBody.appendChild(row);
         });
       }
 
@@ -2996,9 +3273,11 @@
             const row = document.createElement('div');
             row.className = 'vocab-row' + (v.mastered ? ' mastered' : '');
             const left = document.createElement('div');
+            left.style.minWidth = '0';
             const top = document.createElement('div');
             top.style.display = 'flex';
             top.style.alignItems = 'center';
+            top.style.flexWrap = 'wrap';
             top.style.gap = '6px';
             const tag = document.createElement('span');
             tag.className = 'tag';
@@ -3014,12 +3293,25 @@
             left.appendChild(top);
             left.appendChild(m);
 
+            const right = document.createElement('div');
+            right.className = 'vocab-row-actions';
+
             const status = document.createElement('span');
             status.className = 'tag ' + (v.mastered ? '' : 'tag-edited');
+            status.style.textAlign = 'center';
             status.textContent = v.mastered ? '암기완료' : '반복중';
 
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'vocab-mini-btn danger';
+            delBtn.textContent = '삭제';
+            delBtn.addEventListener('click', () => { deleteVocab(student, v); });
+
+            right.appendChild(status);
+            right.appendChild(delBtn);
+
             row.appendChild(left);
-            row.appendChild(status);
+            row.appendChild(right);
             list.appendChild(row);
           });
           return;
@@ -3173,6 +3465,7 @@
       document.getElementById('btnStudentWeekAll').addEventListener('click', () => { state.showAllWeek = !state.showAllWeek; render(); });
       document.getElementById('btnTeacherWeekAll').addEventListener('click', () => { state.showAllWeek = !state.showAllWeek; render(); });
       document.getElementById('btnToggleHideMeanings').addEventListener('click', () => { state.hideMeanings = !state.hideMeanings; render(); });
+      document.getElementById('btnToggleVocabArchive').addEventListener('click', () => { state.vocabArchiveOpen = !state.vocabArchiveOpen; render(); });
       document.getElementById('btnResetDemo').addEventListener('click', resetAll);
 
       document.getElementById('btnToggleBatch').addEventListener('click', () => {
