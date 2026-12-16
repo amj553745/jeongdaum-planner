@@ -2783,7 +2783,8 @@
 
       function inferVocabCat(word, hanja) {
         const hanjaOnly = String(hanja || '').replace(/[^\u3400-\u9FFF\uF900-\uFAFF]/g, '');
-        if (hanjaOnly.length >= 4 && String(word || '').length === hanjaOnly.length) return '한자성어';
+        const hangulOnly = String(word || '').replace(/[^가-힣]/g, '');
+        if (hanjaOnly.length >= 4 && hangulOnly.length === hanjaOnly.length) return '한자성어';
         return '독서어휘';
       }
 
@@ -2877,8 +2878,9 @@
           if (!Array.isArray(senses)) senses = [senses];
           const first = senses[0] || {};
           const hanja = String(it.origin || '').trim();
+          // 표준국어대사전 표제어의 어근 경계 표시('-', '^')는 단어장에 어색해 제거합니다. (예: 괴괴-하다 → 괴괴하다)
           items.push({
-            word: String(it.word || '').trim(),
+            word: String(it.word || '').replace(/[-^]/g, '').trim(),
             pos: String(it.pos || '').trim(),
             hanja: hanja,
             detail: buildHanjaDetail(hanja),
