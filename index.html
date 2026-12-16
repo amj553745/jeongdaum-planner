@@ -1025,6 +1025,146 @@
       margin-bottom: 12px;
     }
 
+    /* 선생님 잠금 */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 22, 20, 0.55);
+      backdrop-filter: blur(2px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 120;
+    }
+
+    .lock-dialog {
+      width: 100%;
+      max-width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .lock-icon {
+      font-size: 25px;
+      line-height: 1;
+      margin-bottom: 7px;
+    }
+
+    .lock-title {
+      font-family: 'Hahmlet', serif;
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .lock-sub {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .lock-input {
+      width: 100%;
+      text-align: center;
+      letter-spacing: 0.55em;
+      text-indent: 0.55em;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      padding: 10px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .lock-input:focus {
+      border-color: var(--teacher);
+    }
+
+    .lock-input.shake {
+      border-color: var(--stamp);
+      animation: lockShake 0.28s;
+    }
+
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .lock-error {
+      color: var(--stamp);
+      font-size: 12px;
+      margin: 8px 0 0;
+    }
+
+    .lock-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .lock-actions .reset-link {
+      padding: 10px 16px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .guard-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--teacher-soft);
+      border: 1px solid var(--line);
+      color: var(--teacher);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .guard-bar .reset-link {
+      background: var(--surface);
+      color: var(--teacher);
+    }
+
+    .manage-list {
+      margin-top: 10px;
+    }
+
+    .manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .manage-row:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .manage-name {
+      font-weight: 700;
+    }
+
+    .manage-meta {
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      margin-left: 6px;
+    }
+
     .sync-toast {
       position: fixed;
       left: 50%;
@@ -1064,7 +1204,7 @@
       <div class="brand">
         <div class="brand-eyebrow">
           <span class="live-dot"></span>
-          <span>정다움 국어 · 방학 학습 관리 시안</span>
+          <span>정다움 국어 · 방학 학습 관리</span>
         </div>
         <h1 class="brand-title">주간 국어 체크리스트</h1>
       </div>
@@ -1084,7 +1224,6 @@
       <span id="syncBannerText" class="sync-banner-text"><strong>Supabase 연결 확인 중…</strong></span>
       <span class="sync-banner-side">
         <span id="syncDot" class="sync-dot connecting"></span>
-        <button id="btnResetDemo" class="reset-link" type="button">예시 초기화</button>
       </span>
     </div>
 
@@ -1092,8 +1231,7 @@
     <main id="studentView">
       <div id="studentEmptyBox" class="card empty-state-box" style="display: none;">
         <div class="section-title" style="justify-content: center;">등록된 학생이 없습니다</div>
-        <p class="summary-sub">Supabase DB가 비어 있습니다. 예시 학생 3명과 예시 계획·어휘를 채워 넣고 시작할 수 있어요.</p>
-        <button class="primary-btn btn-seed-demo" type="button">예시 데이터 채우기</button>
+        <p class="summary-sub">선생님이 학생을 등록하면 이 화면에서 주간 계획을 확인할 수 있어요.</p>
       </div>
       <div id="studentSelectorStrip" class="student-strip"></div>
 
@@ -1207,18 +1345,58 @@
 
     <!-- 선생님 뷰 -->
     <main id="teacherView" style="display: none;">
+      <div class="guard-bar">
+        <span>🔐 선생님 관리 모드</span>
+        <button id="btnLockTeacher" class="reset-link" type="button">잠금</button>
+      </div>
       <div id="teacherEmptyBox" class="card empty-state-box" style="display: none;">
         <div class="section-title" style="justify-content: center;">등록된 학생이 없습니다</div>
-        <p class="summary-sub">Supabase DB가 비어 있습니다. 예시 학생 3명과 예시 계획·어휘를 채워 넣고 시작할 수 있어요.</p>
-        <button class="primary-btn teacher-btn btn-seed-demo" type="button">예시 데이터 채우기</button>
+        <p class="summary-sub">아래 학생 관리에서 학생을 추가해 주세요.</p>
       </div>
       <div class="teacher-grid">
-        <section class="card">
-          <div class="section-title">
-            <span>학생별 실시간 현황</span>
-            <span id="teacherSummaryCount" class="task-time"></span>
+        <section>
+          <div class="card">
+            <div class="section-title">
+              <span>학생별 실시간 현황</span>
+              <span id="teacherSummaryCount" class="task-time"></span>
+            </div>
+            <div id="teacherRosterList" class="roster-list"></div>
           </div>
-          <div id="teacherRosterList" class="roster-list"></div>
+
+          <div class="card">
+            <div class="section-title">
+              <span>학생 추가</span>
+            </div>
+            <form id="teacherAddStudentForm" class="add-form">
+              <div class="input-row">
+                <input id="newStudentName" class="text-input" type="text" placeholder="학생 이름" maxlength="20" autocomplete="off" />
+                <select id="newStudentGrade" class="select-input">
+                  <option value="고1">고1</option>
+                  <option value="고2">고2</option>
+                  <option value="고3">고3</option>
+                  <option value="중3">중3</option>
+                  <option value="중2">중2</option>
+                  <option value="중1">중1</option>
+                  <option value="custom">직접 입력</option>
+                </select>
+              </div>
+              <div class="input-row" id="newStudentGradeCustomRow" style="display: none;">
+                <input id="newStudentGradeCustom" class="text-input" type="text" placeholder="학년 직접 입력 (예: 고등 2)" maxlength="12" />
+              </div>
+              <div class="input-row">
+                <button class="primary-btn teacher-btn" type="submit" style="margin-left: auto;">학생 추가</button>
+              </div>
+            </form>
+            <div id="teacherManageList" class="manage-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <span>데이터 관리</span>
+            </div>
+            <p class="summary-sub" style="margin: 0 0 9px;">저장된 학생·계획·어휘·코멘트를 모두 지우고 예시(연습) 데이터로 되돌립니다. 실사용 중에는 누르지 마세요.</p>
+            <button id="btnResetDemo" class="reset-link" type="button">예시 초기화</button>
+          </div>
         </section>
 
         <section>
@@ -1289,6 +1467,23 @@
     </main>
   </div>
 
+  <!-- 선생님 관리 잠금 -->
+  <div id="teacherLockOverlay" class="lock-overlay" style="display: none;">
+    <div class="lock-dialog" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+      <div class="lock-icon">🔐</div>
+      <h2 id="lockTitle" class="lock-title">선생님 관리</h2>
+      <p class="lock-sub">4자리 비밀번호를 입력해 주세요.</p>
+      <form id="teacherLockForm" autocomplete="off">
+        <input id="teacherLockInput" class="lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off" />
+        <p id="teacherLockError" class="lock-error" style="display: none;">비밀번호가 맞지 않습니다. 다시 입력해 주세요.</p>
+        <div class="lock-actions">
+          <button id="btnLockCancel" class="reset-link" type="button">취소</button>
+          <button class="primary-btn teacher-btn" type="submit">확인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function () {
@@ -1316,6 +1511,9 @@
       const SUPABASE_URL = 'https://zjdmmlfozirkisuwacaf.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_BQFa2SmNp2uaNTZ0qkk_zA_snCba-rz';
       const TEACHER_NAME = '안민정 선생님';
+      const TEACHER_PASSWORD = '0395';
+      const TEACHER_UNLOCK_KEY = 'jd_teacher_unlocked';
+      const ROSTER_KEY = STORAGE_PREFIX + 'roster';
 
       // sync.mode: 'local' = 이 브라우저(localStorage) 예시 모드, 'supabase' = DB 실시간 연동
       // sync.phase: 'connecting' | 'live' | 'missing-tables' | 'error'
@@ -1435,6 +1633,7 @@
         editingTaskId: null,
         flashRevealed: false,
         hideMeanings: false,
+        teacherUnlocked: false,
         students: [],
         comments: []
       };
@@ -1466,6 +1665,17 @@
       }
 
       function loadStudents() {
+        const rawRoster = localStorage.getItem(ROSTER_KEY);
+        if (rawRoster) {
+          try {
+            const arr = JSON.parse(rawRoster);
+            if (Array.isArray(arr) && arr.length) {
+              state.students = arr;
+              state.comments = [];
+              return;
+            }
+          } catch (e) {}
+        }
         const loaded = [];
         for (const def of DEFAULT_STUDENTS) {
           const raw = localStorage.getItem(STORAGE_PREFIX + def.id);
@@ -1484,12 +1694,189 @@
         state.comments = [];
       }
 
+      function saveRoster() {
+        try { localStorage.setItem(ROSTER_KEY, JSON.stringify(state.students)); } catch (e) {}
+      }
+
       function saveStudent(student) {
         localStorage.setItem(STORAGE_PREFIX + student.id, JSON.stringify(student));
+        if (sync.mode !== 'supabase') saveRoster();
       }
 
       function getActiveStudent() {
         return state.students.find((s) => s.id === state.activeStudentId) || state.students[0] || null;
+      }
+
+      // ── 선생님 관리 잠금 ──────────────────────────────────────────
+      function isTeacherUnlocked() {
+        if (state.teacherUnlocked) return true;
+        try {
+          state.teacherUnlocked = sessionStorage.getItem(TEACHER_UNLOCK_KEY) === '1';
+        } catch (e) {}
+        return state.teacherUnlocked;
+      }
+
+      function setTeacherUnlocked(flag) {
+        state.teacherUnlocked = !!flag;
+        try {
+          if (flag) sessionStorage.setItem(TEACHER_UNLOCK_KEY, '1');
+          else sessionStorage.removeItem(TEACHER_UNLOCK_KEY);
+        } catch (e) {}
+      }
+
+      function openLockDialog() {
+        const overlay = document.getElementById('teacherLockOverlay');
+        const input = document.getElementById('teacherLockInput');
+        const err = document.getElementById('teacherLockError');
+        if (!overlay || !input) return;
+        input.value = '';
+        input.classList.remove('shake');
+        if (err) err.style.display = 'none';
+        overlay.style.display = 'flex';
+        setTimeout(() => { try { input.focus(); } catch (e) {} }, 30);
+      }
+
+      function closeLockDialog() {
+        const overlay = document.getElementById('teacherLockOverlay');
+        if (overlay) overlay.style.display = 'none';
+        const input = document.getElementById('teacherLockInput');
+        if (input) input.value = '';
+      }
+
+      function enterTeacherMode() {
+        closeLockDialog();
+        state.mode = 'teacher';
+        render();
+      }
+
+      // ── 학생 추가 / 삭제 (선생님 관리) ───────────────────────────────
+      function maxStudentSortOrder() {
+        let max = 0;
+        state.students.forEach((s) => { if ((s.sortOrder || 0) > max) max = s.sortOrder || 0; });
+        return max;
+      }
+
+      function makeStudentCode() {
+        const used = {};
+        state.students.forEach((s) => { if (s.code) used[String(s.code)] = true; });
+        for (let i = 0; i < 60; i++) {
+          const code = String(Math.floor(1000 + Math.random() * 9000));
+          if (!used[code]) return code;
+        }
+        return String(Date.now()).slice(-4);
+      }
+
+      async function addStudent(name, grade) {
+        const cleanName = String(name || '').trim();
+        const cleanGrade = String(grade || '').trim();
+        if (!cleanName) return { ok: false, message: '학생 이름을 입력해 주세요.' };
+        const dup = state.students.find((s) => s.name === cleanName && (s.grade || '') === cleanGrade);
+        if (dup) return { ok: false, message: '같은 이름·학년의 학생이 이미 있습니다.' };
+
+        const student = {
+          id: newId('s'),
+          name: cleanName,
+          grade: cleanGrade,
+          code: makeStudentCode(),
+          sortOrder: maxStudentSortOrder() + 1,
+          feedback: '',
+          tasks: [],
+          vocab: []
+        };
+        state.students.push(student);
+        state.students.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+        state.activeStudentId = student.id;
+        state.editingTaskId = null;
+        render();
+
+        if (sync.mode !== 'supabase') {
+          saveRoster();
+          return { ok: true, student: student };
+        }
+        const saved = await runDbWrite('학생 추가', (c) => c.from('students').insert({
+          id: student.id,
+          name: student.name,
+          grade: student.grade,
+          code: student.code,
+          sort_order: student.sortOrder
+        }));
+        if (!saved) {
+          state.students = state.students.filter((s) => s.id !== student.id);
+          state.activeStudentId = state.students.length ? state.students[0].id : null;
+          render();
+          return { ok: false, message: 'DB에 저장하지 못했습니다.' };
+        }
+        scheduleReloadFromDb();
+        return { ok: true, student: student };
+      }
+
+      async function deleteStudent(student) {
+        if (!student) return;
+        const okConfirm = window.confirm(
+          student.name + ' 학생을 삭제할까요?\n이 학생의 계획·어휘·코멘트도 함께 삭제되며 되돌릴 수 없습니다.'
+        );
+        if (!okConfirm) return;
+
+        const backup = state.students.slice();
+        state.students = state.students.filter((s) => s.id !== student.id);
+        state.comments = state.comments.filter((c) => c.student_id !== student.id);
+        if (state.activeStudentId === student.id) {
+          state.activeStudentId = state.students.length ? state.students[0].id : null;
+        }
+        state.editingTaskId = null;
+        render();
+
+        if (sync.mode !== 'supabase') {
+          saveRoster();
+          showToast(student.name + ' 학생을 삭제했습니다.');
+          return;
+        }
+        const deleted = await runDbWrite('학생 삭제', (c) => c.from('students').delete().eq('id', student.id));
+        if (!deleted) {
+          state.students = backup;
+          render();
+          return;
+        }
+        showToast(student.name + ' 학생을 삭제했습니다.');
+        scheduleReloadFromDb();
+      }
+
+      function renderTeacherManageList() {
+        const list = document.getElementById('teacherManageList');
+        if (!list) return;
+        list.innerHTML = '';
+        if (!state.students.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = '아직 등록된 학생이 없습니다.';
+          list.appendChild(empty);
+          return;
+        }
+        state.students.forEach((s) => {
+          const row = document.createElement('div');
+          row.className = 'manage-row';
+
+          const left = document.createElement('div');
+          left.style.minWidth = '0';
+          const nameEl = document.createElement('span');
+          nameEl.className = 'manage-name';
+          nameEl.textContent = s.name;
+          const metaEl = document.createElement('span');
+          metaEl.className = 'manage-meta';
+          metaEl.textContent = (s.grade || '학년 미정') + ' · 코드 ' + (s.code || '—') + ' · 계획 ' + (s.tasks || []).length + '개';
+          left.appendChild(nameEl);
+          left.appendChild(metaEl);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'reset-link';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => { deleteStudent(s); });
+
+          row.appendChild(left);
+          row.appendChild(delBtn);
+          list.appendChild(row);
+        });
       }
 
       // ── Supabase 행 ↔ 앱 객체 변환 ───────────────────────────────────
@@ -1574,11 +1961,11 @@
           return;
         }
         if (sync.phase === 'missing-tables') {
-          setSyncBanner('warn', 'Supabase 테이블 준비 필요:', 'SQL Editor에서 supabase-schema.sql을 실행하면 실시간 연동이 켜집니다. 지금은 이 브라우저의 예시 데이터로 동작합니다.');
+          setSyncBanner('warn', 'Supabase 테이블 준비 필요:', 'SQL Editor에서 supabase-schema.sql을 실행하면 실시간 연동이 켜집니다. 지금은 이 브라우저에만 저장됩니다.');
           return;
         }
         if (sync.phase === 'error') {
-          setSyncBanner('warn', '오프라인 예시 모드:', 'Supabase 연결에 실패했습니다' + (sync.message ? ' (' + sync.message + ')' : '') + '. 이 브라우저에만 저장됩니다.');
+          setSyncBanner('warn', '오프라인 모드:', 'Supabase 연결에 실패했습니다' + (sync.message ? ' (' + sync.message + ')' : '') + '. 이 브라우저에만 저장됩니다.');
           return;
         }
         // phase === 'live'
@@ -1943,6 +2330,7 @@
           for (const def of DEFAULT_STUDENTS) {
             localStorage.removeItem(STORAGE_PREFIX + def.id);
           }
+          localStorage.removeItem(ROSTER_KEY);
           loadStudents();
           render();
           return;
@@ -2532,6 +2920,7 @@
       }
 
       function renderTeacherView() {
+        renderTeacherManageList();
         const roster = document.getElementById('teacherRosterList');
         const emptyBox = document.getElementById('teacherEmptyBox');
         if (!state.students.length) {
@@ -2544,7 +2933,7 @@
         }
         emptyBox.style.display = 'none';
         roster.innerHTML = '';
-        document.getElementById('teacherSummaryCount').textContent = state.students.length + '명 ' + (sync.mode === 'supabase' ? '실시간 연동' : '시범 운영');
+        document.getElementById('teacherSummaryCount').textContent = state.students.length + '명 ' + (sync.mode === 'supabase' ? '실시간 연동' : '이 브라우저에 저장');
 
         state.students.forEach((s) => {
           const rate = state.tab === 'planner' ? calcRate(s.tasks, 'done') : calcRate(s.vocab || [], 'mastered');
@@ -2664,6 +3053,12 @@
         const tabV = document.getElementById('tabVocab');
 
         const isTeacher = state.mode === 'teacher';
+        if (isTeacher && !isTeacherUnlocked()) {
+          state.mode = 'student';
+          state.editingTaskId = null;
+          render();
+          return;
+        }
         tabP.className = 'subnav-btn' + (state.tab === 'planner' ? (isTeacher ? ' teacher-active' : ' active') : '');
         tabV.className = 'subnav-btn' + (state.tab === 'vocab' ? (isTeacher ? ' teacher-active' : ' active') : '');
 
@@ -2683,7 +3078,95 @@
       }
 
       document.getElementById('btnStudentMode').addEventListener('click', () => { state.mode = 'student'; render(); });
-      document.getElementById('btnTeacherMode').addEventListener('click', () => { state.mode = 'teacher'; render(); });
+      document.getElementById('btnTeacherMode').addEventListener('click', () => {
+        if (isTeacherUnlocked()) {
+          enterTeacherMode();
+          return;
+        }
+        openLockDialog();
+      });
+
+      // ── 선생님 잠금 패널 ──────────────────────────────────────
+      document.getElementById('teacherLockInput').addEventListener('input', (e) => {
+        const digits = String(e.target.value || '').replace(/\D/g, '').slice(0, 4);
+        if (e.target.value !== digits) e.target.value = digits;
+        const err = document.getElementById('teacherLockError');
+        if (err && err.style.display !== 'none') err.style.display = 'none';
+        e.target.classList.remove('shake');
+      });
+
+      document.getElementById('teacherLockForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('teacherLockInput');
+        const err = document.getElementById('teacherLockError');
+        if (String(input.value || '') === TEACHER_PASSWORD) {
+          setTeacherUnlocked(true);
+          enterTeacherMode();
+          showToast('선생님 관리 화면을 열었습니다.');
+          return;
+        }
+        if (err) err.style.display = 'block';
+        input.value = '';
+        input.classList.remove('shake');
+        void input.offsetWidth;
+        input.classList.add('shake');
+        try { input.focus(); } catch (e2) {}
+      });
+
+      document.getElementById('btnLockCancel').addEventListener('click', () => {
+        closeLockDialog();
+        document.getElementById('btnTeacherMode').focus();
+      });
+
+      document.getElementById('teacherLockOverlay').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeLockDialog();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const overlay = document.getElementById('teacherLockOverlay');
+        if (overlay && overlay.style.display === 'flex') closeLockDialog();
+      });
+
+      document.getElementById('btnLockTeacher').addEventListener('click', () => {
+        setTeacherUnlocked(false);
+        state.mode = 'student';
+        state.editingTaskId = null;
+        render();
+        showToast('선생님 관리를 잠갔습니다.');
+      });
+
+      // ── 학생 추가 폼 ──────────────────────────────────────────
+      document.getElementById('newStudentGrade').addEventListener('change', (e) => {
+        const row = document.getElementById('newStudentGradeCustomRow');
+        const custom = document.getElementById('newStudentGradeCustom');
+        const isCustom = e.target.value === 'custom';
+        row.style.display = isCustom ? 'flex' : 'none';
+        if (isCustom) { try { custom.focus(); } catch (e2) {} }
+      });
+
+      document.getElementById('teacherAddStudentForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById('newStudentName');
+        const gradeEl = document.getElementById('newStudentGrade');
+        const customEl = document.getElementById('newStudentGradeCustom');
+        const name = nameEl.value.trim();
+        const grade = gradeEl.value === 'custom' ? customEl.value.trim() : gradeEl.value;
+        if (!name) { nameEl.focus(); return; }
+        if (gradeEl.value === 'custom' && !grade) { customEl.focus(); return; }
+
+        const result = await addStudent(name, grade);
+        if (!result.ok) {
+          showToast('⚠️ ' + result.message);
+          return;
+        }
+        nameEl.value = '';
+        customEl.value = '';
+        gradeEl.value = '고1';
+        document.getElementById('newStudentGradeCustomRow').style.display = 'none';
+        showToast(result.student.name + ' 학생을 추가했습니다.');
+        nameEl.focus();
+      });
       document.getElementById('tabPlanner').addEventListener('click', () => { state.tab = 'planner'; render(); });
       document.getElementById('tabVocab').addEventListener('click', () => { state.tab = 'vocab'; render(); });
 
