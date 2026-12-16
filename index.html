@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>정다움 국어 학습 플래너</title>
+  <style>
+    :root {
+      --bg: #F8F6F1;
+      --surface: #FFFFFF;
+      --surface-soft: #F1EDE4;
+      --ink: #1C201E;
+      --ink-muted: #666B67;
+      --line: #E5DFD3;
+      --accent: #1E4D40;
+      --accent-soft: #E6F0EC;
+      --accent-ink: #FFFFFF;
+      --stamp: #C85A32;
+      --stamp-soft: #FBECE6;
+      --teacher: #2D4A77;
+      --teacher-soft: #E9EFF7;
+      --shadow: 0 2px 10px rgba(28, 32, 30, 0.05);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141715;
+        --surface: #1D211E;
+        --surface-soft: #262B27;
+        --ink: #ECEAE4;
+        --ink-muted: #9AA09B;
+        --line: #2F3530;
+        --accent: #4CA88E;
+        --accent-soft: #1B332C;
+        --accent-ink: #0F1714;
+        --stamp: #E07A55;
+        --stamp-soft: #36221B;
+        --teacher: #7AA2DE;
+        --teacher-soft: #1E2A3D;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--stamp);
+      display: inline-block;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .brand-title {
+      font-family: 'Hahmlet', serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .role-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+    }
+
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .role-btn.active-student {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .role-btn.active-teacher {
+      background: var(--teacher);
+      color: #FFFFFF;
+    }
+
+    /* 서브 메뉴 탭 (주간 플래너 / 어휘장) */
+    .subnav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .subnav-btn {
+      flex: 1;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .subnav-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .subnav-btn.teacher-active {
+      border-color: var(--teacher);
+      background: var(--teacher-soft);
+      color: var(--teacher);
+    }
+
+    .demo-banner {
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .demo-banner strong {
+      color: var(--ink);
+    }
+
+    .reset-link {
+      border: none;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .student-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .student-chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .student-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip-rate {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      opacity: 0.85;
+    }
+
+    /* 주간 스트립 */
+    .week-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .week-title {
+      font-family: 'Hahmlet', serif;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .view-all-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .view-all-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .view-all-btn.teacher-active {
+      background: var(--teacher);
+      border-color: var(--teacher);
+      color: #FFFFFF;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .day-cell {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 3px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .day-cell.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .day-cell.teacher-active {
+      border-color: var(--teacher);
+      background: var(--teacher-soft);
+    }
+
+    .day-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .day-cell.today .day-name {
+      color: var(--stamp);
+    }
+
+    .day-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .day-stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .day-cell.teacher-active .day-stat {
+      color: var(--teacher);
+    }
+
+    .day-dot-bar {
+      width: 75%;
+      height: 4px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .day-dot-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .teacher-mode-bar .day-dot-fill {
+      background: var(--teacher);
+    }
+
+    /* 요약 카드 */
+    .summary-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-soft) 100%);
+    }
+
+    .summary-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .summary-heading {
+      font-family: 'Hahmlet', serif;
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 3px;
+    }
+
+    .summary-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .progress-ring-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .progress-big {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .feedback-box {
+      background: var(--teacher-soft);
+      border-left: 3px solid var(--teacher);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+
+    .feedback-author {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--teacher);
+      margin-bottom: 3px;
+    }
+
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .cat-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      min-width: 0;
+    }
+
+    .cat-pill {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .select-input {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .primary-btn {
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .teacher-btn {
+      background: var(--teacher);
+      color: #FFFFFF;
+    }
+
+    .stamp-btn {
+      border: none;
+      background: var(--stamp);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-chip-btn {
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .batch-toggle-btn {
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .batch-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .batch-range-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .num-input {
+      width: 64px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .day-section {
+      margin-bottom: 16px;
+    }
+
+    .day-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    .day-section-header .today-badge {
+      background: var(--stamp-soft);
+      color: var(--stamp);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    .task-item.done {
+      background: var(--surface-soft);
+      opacity: 0.84;
+    }
+
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .task-item.done .check-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-teacher {
+      background: var(--teacher-soft);
+      color: var(--teacher);
+    }
+
+    .tag-edited {
+      background: var(--stamp-soft);
+      color: var(--stamp);
+    }
+
+    .task-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .task-text {
+      font-size: 14.5px;
+      font-weight: 500;
+      word-break: keep-all;
+    }
+
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    /* 어휘장 플래시카드 */
+    .flashcard {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .flash-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .flash-word {
+      font-family: 'Hahmlet', serif;
+      font-size: 28px;
+      font-weight: 700;
+      margin: 8px 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .flash-hanja {
+      font-family: 'Hahmlet', serif;
+      font-size: 17px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .flash-hanja-detail {
+      font-size: 12.5px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .flash-meaning-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0 16px;
+      cursor: pointer;
+    }
+
+    .flash-meaning {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .flash-example {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .flash-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dict-results {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .dict-card {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dict-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dict-add-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .vocab-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    .vocab-row.mastered {
+      background: var(--surface-soft);
+      opacity: 0.8;
+    }
+
+    .vocab-word-title {
+      font-family: 'Hahmlet', serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .vocab-meaning-text {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .vocab-meaning-hidden {
+      filter: blur(5px);
+      user-select: none;
+    }
+
+    .teacher-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 740px) {
+      .teacher-grid {
+        grid-template-columns: 290px 1fr;
+        align-items: start;
+      }
+    }
+
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .roster-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .roster-item.active {
+      border-color: var(--teacher);
+      background: var(--teacher-soft);
+    }
+
+    .roster-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .roster-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .mini-bar {
+      width: 100%;
+      height: 5px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      background: var(--teacher);
+      border-radius: 999px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-edit-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .bottom-cta {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg) 75%, rgba(248, 246, 241, 0));
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .bottom-cta {
+        background: linear-gradient(to top, var(--bg) 75%, rgba(20, 23, 21, 0));
+      }
+    }
+
+    .cta-link {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ink);
+      color: var(--bg);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--ink-muted);
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-eyebrow">
+          <span class="live-dot"></span>
+          <span>정다움 국어 · 방학 학습 관리 시안</span>
+        </div>
+        <h1 class="brand-title">주간 국어 체크리스트</h1>
+      </div>
+
+      <div class="role-switch" role="tablist" aria-label="화면 전환">
+        <button id="btnStudentMode" class="role-btn active-student" type="button">학생 화면</button>
+        <button id="btnTeacherMode" class="role-btn" type="button">선생님 관리</button>
+      </div>
+    </header>
+
+    <div class="subnav">
+      <button id="tabPlanner" class="subnav-btn active" type="button">📅 주간 플래너</button>
+      <button id="tabVocab" class="subnav-btn" type="button">📖 반복 어휘장</button>
+    </div>
+
+    <div class="demo-banner">
+      <span><strong>시안 체험:</strong> 주간 플래너랑 반복 어휘장을 오가며 눌러보고, <strong>선생님 관리</strong>에서 실시간 반영을 확인해 보세요.</span>
+      <button id="btnResetDemo" class="reset-link" type="button">예시 초기화</button>
+    </div>
+
+    <!-- 학생 뷰 -->
+    <main id="studentView">
+      <div id="studentSelectorStrip" class="student-strip"></div>
+
+      <!-- 학생: 주간 플래너 -->
+      <div id="studentPlannerPane">
+        <section class="card">
+          <div class="week-header">
+            <span class="week-title">12월 3주차 (12/14 ~ 12/20)</span>
+            <button id="btnStudentWeekAll" class="view-all-btn" type="button">이번 주 전체 보기</button>
+          </div>
+          <div id="studentWeekGrid" class="week-grid"></div>
+        </section>
+
+        <section class="card summary-card">
+          <div style="flex: 1; min-width: 0;">
+            <div class="summary-date" id="studentScopeLabel">이번 주 전체</div>
+            <h2 class="summary-heading" id="studentGreeting">김서연 학생의 주간 계획</h2>
+            <p class="summary-sub" id="studentSubCount">완료 0 / 0</p>
+            <div class="progress-bar-track">
+              <div id="studentProgressFill" class="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="progress-ring-box">
+            <div id="studentRateText" class="progress-big">0%</div>
+            <div class="progress-label">달성률</div>
+          </div>
+        </section>
+
+        <div id="studentFeedbackBox" class="feedback-box" style="display: none;">
+          <div class="feedback-author">안민정 선생님 코멘트</div>
+          <div id="studentFeedbackText"></div>
+        </div>
+
+        <section class="card">
+          <div class="section-title">
+            <span id="studentAddTitle">계획 추가하기</span>
+            <button id="btnToggleBatch" class="batch-toggle-btn" type="button">+ 인강 여러 강 한 번에</button>
+          </div>
+          <form id="studentAddForm" class="add-form">
+            <div id="studentCatRow" class="cat-row"></div>
+            <div class="input-row">
+              <input id="studentTaskInput" class="text-input" type="text" placeholder="예: 인강 3강 완강 + 문학 작품 정리" maxlength="80" />
+              <button class="primary-btn" type="submit">추가</button>
+            </div>
+            <div id="quickPresets" class="quick-chips"></div>
+          </form>
+
+          <div id="batchLecturePanel" class="batch-panel" style="display: none;">
+            <div style="font-size: 12.5px; font-weight: 700; color: var(--accent);">인강 강좌 한 번에 배분하기</div>
+            <input id="batchCourseName" class="text-input" type="text" placeholder="강좌명 (예: 유대종 현대시 개념완성)" maxlength="50" />
+            <div class="batch-range-row">
+              <input id="batchStartNum" class="num-input" type="number" min="1" max="200" value="1" />
+              <span style="font-size: 13px;">강 ~</span>
+              <input id="batchEndNum" class="num-input" type="number" min="1" max="200" value="5" />
+              <span style="font-size: 13px;">강</span>
+              <select id="batchSpreadMode" class="select-input">
+                <option value="spread">하루 1강씩 요일 배분</option>
+                <option value="single">선택한 요일에 전부 넣기</option>
+              </select>
+              <button id="btnCreateBatch" class="primary-btn" type="button" style="margin-left: auto;">한 번에 넣기</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="studentTaskContainer"></section>
+      </div>
+
+      <!-- 학생: 반복 어휘장 -->
+      <div id="studentVocabPane" style="display: none;">
+        <section class="card summary-card">
+          <div style="flex: 1; min-width: 0;">
+            <div class="summary-date">반복 암기 어휘장</div>
+            <h2 class="summary-heading" id="vocabStudentTitle">김서연 학생의 어휘 학습</h2>
+            <p class="summary-sub" id="vocabProgressSub">암기 완료 0 / 0개 · 반복 대기 0개</p>
+            <div class="progress-bar-track">
+              <div id="vocabProgressFill" class="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="progress-ring-box">
+            <div id="vocabRateText" class="progress-big">0%</div>
+            <div class="progress-label">암기율</div>
+          </div>
+        </section>
+
+        <div id="flashcardContainer" class="flashcard"></div>
+
+        <section class="card">
+          <div class="section-title">
+            <span>모르는 단어 검색해서 추가하기</span>
+            <span class="task-time">예: 제재, 사사, 지양, 함의</span>
+          </div>
+          <div class="add-form">
+            <div class="input-row">
+              <input id="vocabSearchInput" class="text-input" type="text" placeholder="모르는 단어를 입력하세요 (예: 제재)" maxlength="30" />
+              <button id="btnClearVocabSearch" class="reset-link" type="button">지우기</button>
+            </div>
+            <div id="vocabSearchResults" class="dict-results"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <span>전체 어휘 목록</span>
+            <button id="btnToggleHideMeanings" class="view-all-btn" type="button">뜻 가리기</button>
+          </div>
+          <div id="studentVocabList" class="task-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 선생님 뷰 -->
+    <main id="teacherView" style="display: none;">
+      <div class="teacher-grid">
+        <section class="card">
+          <div class="section-title">
+            <span>학생별 실시간 현황</span>
+            <span id="teacherSummaryCount" class="task-time"></span>
+          </div>
+          <div id="teacherRosterList" class="roster-list"></div>
+        </section>
+
+        <section>
+          <!-- 선생님: 주간 플래너 -->
+          <div id="teacherPlannerPane">
+            <section class="card teacher-mode-bar">
+              <div class="week-header">
+                <span class="week-title" id="teacherDetailTitle">김서연 주간 현황</span>
+                <button id="btnTeacherWeekAll" class="view-all-btn" type="button">이번 주 전체 보기</button>
+              </div>
+              <div id="teacherWeekGrid" class="week-grid"></div>
+            </section>
+
+            <div class="card">
+              <form id="teacherFeedbackForm" class="add-form" style="margin-bottom: 14px;">
+                <div class="section-title" style="margin-bottom: 4px;">
+                  <span>선생님 코멘트</span>
+                  <span id="teacherDetailRate" class="chip-rate"></span>
+                </div>
+                <div class="input-row">
+                  <input id="teacherFeedbackInput" class="text-input" type="text" placeholder="학생에게 남길 한 줄 피드백 입력" maxlength="100" />
+                  <button class="primary-btn teacher-btn" type="submit">저장</button>
+                </div>
+              </form>
+
+              <form id="teacherAddTaskForm" class="add-form">
+                <div class="section-title" style="margin-bottom: 4px;">
+                  <span id="teacherAddTitle">선택한 요일에 과제 직접 추가</span>
+                </div>
+                <div id="teacherCatRow" class="cat-row"></div>
+                <div class="input-row">
+                  <input id="teacherTaskInput" class="text-input" type="text" placeholder="선생님이 학생 계획에 추가할 항목" maxlength="80" />
+                  <button class="primary-btn teacher-btn" type="submit">과제 추가</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="teacherTaskContainer"></div>
+          </div>
+
+          <!-- 선생님: 어휘장 관리 -->
+          <div id="teacherVocabPane" style="display: none;">
+            <section class="card">
+              <div class="section-title">
+                <span id="teacherVocabTitle">김서연 어휘 암기 현황</span>
+                <span id="teacherVocabRate" class="chip-rate"></span>
+              </div>
+              <form id="teacherVocabForm" class="add-form">
+                <div class="input-row">
+                  <input id="tVocabWordInput" class="text-input" type="text" placeholder="학생에게 추가할 필수 어휘" maxlength="30" />
+                  <input id="tVocabMeaningInput" class="text-input" type="text" placeholder="뜻 입력" maxlength="60" />
+                </div>
+                <div class="input-row">
+                  <select id="tVocabCatSelect" class="select-input">
+                    <option value="한자성어">한자성어</option>
+                    <option value="고전어휘">고전어휘</option>
+                    <option value="독서어휘">독서어휘</option>
+                    <option value="문학개념">문학개념</option>
+                  </select>
+                  <button class="primary-btn teacher-btn" type="submit" style="margin-left: auto;">필수 어휘 배정</button>
+                </div>
+              </form>
+            </section>
+            <div id="teacherVocabList" class="task-list"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="bottom-cta">
+    <a class="cta-link" href="prompt:어휘장까지 넣은 시안 봤어! 수정할 점이나 다음 단계 얘기하자.">💬 시안 피드백 · 다음 단계</a>
+  </div>
+
+  <script>
+    (function () {
+      const DAYS = [
+        { key: '2026-12-14', label: '월', dateNum: '14' },
+        { key: '2026-12-15', label: '화', dateNum: '15' },
+        { key: '2026-12-16', label: '수', dateNum: '16', isToday: true },
+        { key: '2026-12-17', label: '목', dateNum: '17' },
+        { key: '2026-12-18', label: '금', dateNum: '18' },
+        { key: '2026-12-19', label: '토', dateNum: '19' },
+        { key: '2026-12-20', label: '일', dateNum: '20' }
+      ];
+
+      const CATEGORIES = ['인강', '독서', '문학', '언매·문법', '어휘', '모의고사'];
+      const QUICK_PRESETS = [
+        { cat: '인강', text: '국어 인강 1강 수강 + 필기 복습' },
+        { cat: '독서', text: '비문학 지문 2개 시간 재고 풀기' },
+        { cat: '문학', text: '문학 작품 2편 주제·표현법 정리' },
+        { cat: '어휘', text: '필수 어휘·한자성어 20개 암기' }
+      ];
+      const STORAGE_PREFIX = 'jd_weekly_v4_';
+
+      const HANJA_DICT = {
+        '제재': [
+          { cat: '문학·독서어휘', word: '제재', hanja: '題材', detail: '題 제목 제 · 材 재목 재', meaning: '예술 작품이나 글의 바탕이 되는 재료. 글감' },
+          { cat: '독서어휘', word: '제재', hanja: '制裁', detail: '制 절제할 제 · 裁 마를 재', meaning: '규율이나 법규를 어긴 대상에 대하여 일정한 제한이나 벌을 가함' },
+          { cat: '독서어휘', word: '제재', hanja: '製材', detail: '製 지을 제 · 材 재목 재', meaning: '통나무를 톱으로 켜서 쓸 수 있는 목재로 만듦' }
+        ],
+        '사사': [
+          { cat: '독서어휘', word: '사사', hanja: '私事', detail: '私 사사로울 사 · 事 일 사', meaning: '개인적인 일이나 사사로운 일' },
+          { cat: '독서어휘', word: '사사', hanja: '師事', detail: '師 스승 사 · 事 섬길 사', meaning: '스승으로 삼아 가르침을 받음' },
+          { cat: '독서어휘', word: '사사', hanja: '示唆', detail: '示 보일 시 · 唆 부추길 사', meaning: '어떤 생각을 깨우쳐 주거나 암시함 (주로 시사)' }
+        ],
+        '괄목상대': [
+          { cat: '한자성어', word: '괄목상대', hanja: '刮目相對', detail: '刮 긁을 괄 · 目 눈 목 · 相 서로 상 · 對 대할 대', meaning: '눈을 비비고 다시 대한다는 뜻으로, 남의 학식이나 재주가 놀랄 만큼 늘었음을 이르는 말' }
+        ],
+        '지양': [
+          { cat: '독서어휘', word: '지양', hanja: '止揚', detail: '止 그칠 지 · 揚 날릴 양', meaning: '더 높은 단계로 오르기 위해 어떠한 것을 하지 아니함' }
+        ],
+        '지향': [
+          { cat: '독서어휘', word: '지향', hanja: '指向', detail: '指 가리킬 지 · 向 향할 향', meaning: '어떤 목표로 뜻이 쏠리어 향함' }
+        ],
+        '함의': [
+          { cat: '독서어휘', word: '함의', hanja: '含意', detail: '含 머금을 함 · 意 뜻 의', meaning: '말이나 글 속에 어떠한 뜻이 들어 있음' }
+        ],
+        '모순': [
+          { cat: '한자성어', word: '모순', hanja: '矛盾', detail: '矛 창 모 · 盾 방패 순', meaning: '말이나 행동의 앞뒤가 서로 일치하지 아니함' }
+        ],
+        '귀추': [
+          { cat: '독서어휘', word: '귀추', hanja: '歸趨', detail: '歸 돌아갈 귀 · 趨 나아갈 추', meaning: '일이 돌아가는 형편이나 결말' }
+        ],
+        '역설': [
+          { cat: '문학개념', word: '역설', hanja: '逆說', detail: '逆 거스를 역 · 說 말씀 설', meaning: '겉으로는 모순되어 보이나 그 속에 진리를 담은 표현' }
+        ]
+      };
+
+      const DEFAULT_VOCAB = [
+        { id: 'v1', cat: '고전어휘', word: '괴괴하다', hanja: '', hanjaDetail: '', meaning: '쓸쓸할 정도로 아주 조용하다', example: '밤이 깊어 사방이 괴괴하였다.', mastered: false, wrongCount: 1 },
+        { id: 'v2', cat: '한자성어', word: '아전인수', hanja: '我田引水', hanjaDetail: '我 나 아 · 田 밭 전 · 引 끌 인 · 水 물 수', meaning: '자기 논에 물 대기. 자기에게만 이롭게 함', example: '그의 주장은 지나친 아전인수격 해석이다.', mastered: true, wrongCount: 0 },
+        { id: 'v3', cat: '독서어휘', word: '귀추', hanja: '歸趨', hanjaDetail: '歸 돌아갈 귀 · 趨 나아갈 추', meaning: '일이 돌아가는 형편이나 결말', example: '논의의 귀추가 주목된다.', mastered: false, wrongCount: 2 },
+        { id: 'v4', cat: '문학개념', word: '선경후정', hanja: '先景後情', hanjaDetail: '先 먼저 선 · 景 볕 경 · 後 뒤 후 · 情 뜻 정', meaning: '먼저 경치를 묘사하고 뒤에 정서를 드러내는 방식', example: '강호 시조에서 자주 쓰이는 시상 전개 방식이다.', mastered: false, wrongCount: 0 },
+        { id: 'v5', cat: '독서어휘', word: '인과', hanja: '因果', hanjaDetail: '因 인할 인 · 果 열매 과', meaning: '원인과 결과', example: '현상의 인과 관계를 정확히 파악해야 한다.', mastered: true, wrongCount: 0 }
+      ];
+
+      const DEFAULT_STUDENTS = [
+        {
+          id: 's1',
+          name: '김서연',
+          grade: '고2',
+          code: '1024',
+          feedback: '수·목에 인강 밀리지 않게 챙기고, 금요일 비문학 오답 꼭 확인하자!',
+          tasks: [
+            { id: 't1', day: '2026-12-14', cat: '인강', text: '현대시 개념완성 1강 수강', done: true, by: 'student', editedByTeacher: false, updatedAt: '19:10' },
+            { id: 't2', day: '2026-12-15', cat: '독서', text: '인문 지문 2개 구조도 그리기', done: true, by: 'student', editedByTeacher: false, updatedAt: '20:05' },
+            { id: 't3', day: '2026-12-16', cat: '인강', text: '현대시 개념완성 2강 수강', done: true, by: 'student', editedByTeacher: false, updatedAt: '10:15' },
+            { id: 't4', day: '2026-12-16', cat: '어휘', text: '필수 한자성어 20개 암기', done: false, by: 'teacher', editedByTeacher: false, updatedAt: '09:00' },
+            { id: 't5', day: '2026-12-17', cat: '인강', text: '현대시 개념완성 3강 수강', done: false, by: 'student', editedByTeacher: false, updatedAt: '09:00' },
+            { id: 't6', day: '2026-12-18', cat: '독서', text: '과학·기술 지문 2개 풀기', done: false, by: 'student', editedByTeacher: false, updatedAt: '09:00' },
+            { id: 't7', day: '2026-12-19', cat: '모의고사', text: '주간 복습 + 틀린 선지 정리', done: false, by: 'teacher', editedByTeacher: false, updatedAt: '09:00' }
+          ],
+          vocab: JSON.parse(JSON.stringify(DEFAULT_VOCAB))
+        },
+        {
+          id: 's2',
+          name: '박지훈',
+          grade: '고3',
+          code: '2048',
+          feedback: '인강 밀리지 않게 하루 1강씩만 꾸준히 가자.',
+          tasks: [
+            { id: 't8', day: '2026-12-14', cat: '인강', text: '독서 기출분석 3강 완강', done: true, by: 'student', editedByTeacher: false, updatedAt: '18:20' },
+            { id: 't9', day: '2026-12-16', cat: '인강', text: '독서 기출분석 4강 완강', done: true, by: 'student', editedByTeacher: false, updatedAt: '11:05' },
+            { id: 't10', day: '2026-12-16', cat: '모의고사', text: '26학년도 6평 오답 3문항 근거 적기', done: false, by: 'student', editedByTeacher: true, updatedAt: '11:20' },
+            { id: 't11', day: '2026-12-17', cat: '언매·문법', text: '음운 변동 프린트 1회독', done: false, by: 'student', editedByTeacher: false, updatedAt: '09:30' }
+          ],
+          vocab: JSON.parse(JSON.stringify(DEFAULT_VOCAB))
+        },
+        {
+          id: 's3',
+          name: '이수빈',
+          grade: '고1',
+          code: '3091',
+          feedback: '잘하고 있어요! 주말에 고전시가 어휘 한 번 훑어보자.',
+          tasks: [
+            { id: 't12', day: '2026-12-15', cat: '문학', text: '고전시가 필수 작품 2편 정리', done: true, by: 'student', editedByTeacher: false, updatedAt: '17:40' },
+            { id: 't13', day: '2026-12-16', cat: '어휘', text: '국어 필수 개념어 15개 체크', done: true, by: 'student', editedByTeacher: false, updatedAt: '11:55' },
+            { id: 't14', day: '2026-12-18', cat: '문학', text: '현대소설 서술상 특징 정리', done: false, by: 'student', editedByTeacher: false, updatedAt: '10:00' }
+          ],
+          vocab: JSON.parse(JSON.stringify(DEFAULT_VOCAB))
+        }
+      ];
+
+      let state = {
+        mode: 'student',
+        tab: 'planner',
+        activeStudentId: 's1',
+        selectedDay: '2026-12-16',
+        showAllWeek: true,
+        studentCat: '인강',
+        teacherCat: '인강',
+        editingTaskId: null,
+        flashRevealed: false,
+        hideMeanings: false,
+        students: []
+      };
+
+      function nowTime() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function loadStudents() {
+        const loaded = [];
+        for (const def of DEFAULT_STUDENTS) {
+          const raw = localStorage.getItem(STORAGE_PREFIX + def.id);
+          if (raw) {
+            try {
+              loaded.push(JSON.parse(raw));
+              continue;
+            } catch (e) {}
+          }
+          loaded.push(JSON.parse(JSON.stringify(def)));
+        }
+        state.students = loaded;
+      }
+
+      function saveStudent(student) {
+        localStorage.setItem(STORAGE_PREFIX + student.id, JSON.stringify(student));
+      }
+
+      function resetAll() {
+        for (const def of DEFAULT_STUDENTS) {
+          localStorage.removeItem(STORAGE_PREFIX + def.id);
+        }
+        state.editingTaskId = null;
+        state.flashRevealed = false;
+        loadStudents();
+        render();
+      }
+
+      function getActiveStudent() {
+        return state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
+      }
+
+      function calcRate(items, key) {
+        if (!items.length) return 0;
+        const done = items.filter((t) => t[key]).length;
+        return Math.round((done / items.length) * 100);
+      }
+
+      function getDayInfo(dayKey) {
+        return DAYS.find((d) => d.key === dayKey) || DAYS[2];
+      }
+
+      function renderWeekGrid(containerId, student, isTeacher) {
+        const grid = document.getElementById(containerId);
+        grid.innerHTML = '';
+        DAYS.forEach((d) => {
+          const dayTasks = student.tasks.filter((t) => t.day === d.key);
+          const done = dayTasks.filter((t) => t.done).length;
+          const rate = calcRate(dayTasks, 'done');
+          const isSelected = !state.showAllWeek && state.selectedDay === d.key;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'day-cell' + (d.isToday ? ' today' : '') + (isSelected ? (isTeacher ? ' teacher-active' : ' active') : '');
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'day-name';
+          nameEl.textContent = d.label;
+
+          const numEl = document.createElement('span');
+          numEl.className = 'day-num';
+          numEl.textContent = d.dateNum;
+
+          const statEl = document.createElement('span');
+          statEl.className = 'day-stat';
+          statEl.textContent = dayTasks.length ? (done + '/' + dayTasks.length) : '-';
+
+          const bar = document.createElement('div');
+          bar.className = 'day-dot-bar';
+          const fill = document.createElement('div');
+          fill.className = 'day-dot-fill';
+          fill.style.width = rate + '%';
+          bar.appendChild(fill);
+
+          btn.appendChild(nameEl);
+          btn.appendChild(numEl);
+          btn.appendChild(statEl);
+          btn.appendChild(bar);
+
+          btn.addEventListener('click', () => {
+            state.selectedDay = d.key;
+            state.showAllWeek = false;
+            state.editingTaskId = null;
+            render();
+          });
+
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderCategories(containerId, selectedCat, onPick) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = '';
+        CATEGORIES.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-pill' + (cat === selectedCat ? ' active' : '');
+          btn.textContent = cat;
+          btn.addEventListener('click', () => onPick(cat));
+          el.appendChild(btn);
+        });
+      }
+
+      function buildTaskElement(student, task, isTeacher) {
+        const item = document.createElement('div');
+        item.className = 'task-item' + (task.done ? ' done' : '');
+
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'check-btn';
+        checkBtn.textContent = task.done ? '✓' : '';
+        checkBtn.addEventListener('click', () => {
+          task.done = !task.done;
+          task.updatedAt = nowTime();
+          saveStudent(student);
+          render();
+        });
+
+        const body = document.createElement('div');
+        body.className = 'task-body';
+
+        const meta = document.createElement('div');
+        meta.className = 'task-meta';
+
+        const catTag = document.createElement('span');
+        catTag.className = 'tag';
+        catTag.textContent = task.cat;
+        meta.appendChild(catTag);
+
+        if (task.by === 'teacher') {
+          const tTag = document.createElement('span');
+          tTag.className = 'tag tag-teacher';
+          tTag.textContent = '선생님 배정';
+          meta.appendChild(tTag);
+        } else if (task.editedByTeacher) {
+          const eTag = document.createElement('span');
+          eTag.className = 'tag tag-edited';
+          eTag.textContent = '선생님 수정';
+          meta.appendChild(eTag);
+        }
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'task-time';
+        timeEl.textContent = task.updatedAt;
+        meta.appendChild(timeEl);
+
+        body.appendChild(meta);
+
+        if (isTeacher && state.editingTaskId === task.id) {
+          const editRow = document.createElement('div');
+          editRow.className = 'inline-edit-row';
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'text-input';
+          input.value = task.text;
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'primary-btn teacher-btn';
+          saveBtn.textContent = '저장';
+          saveBtn.addEventListener('click', () => {
+            const nextText = input.value.trim();
+            if (nextText) {
+              task.text = nextText;
+              task.editedByTeacher = true;
+              task.updatedAt = nowTime();
+              saveStudent(student);
+            }
+            state.editingTaskId = null;
+            render();
+          });
+          editRow.appendChild(input);
+          editRow.appendChild(saveBtn);
+          body.appendChild(editRow);
+        } else {
+          const textEl = document.createElement('div');
+          textEl.className = 'task-text';
+          textEl.textContent = task.text;
+          body.appendChild(textEl);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'task-actions';
+
+        if (isTeacher) {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'icon-btn';
+          editBtn.textContent = state.editingTaskId === task.id ? '취소' : '수정';
+          editBtn.addEventListener('click', () => {
+            state.editingTaskId = state.editingTaskId === task.id ? null : task.id;
+            render();
+          });
+          actions.appendChild(editBtn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'icon-btn';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', () => {
+          student.tasks = student.tasks.filter((t) => t.id !== task.id);
+          saveStudent(student);
+          render();
+        });
+        actions.appendChild(delBtn);
+
+        item.appendChild(checkBtn);
+        item.appendChild(body);
+        item.appendChild(actions);
+        return item;
+      }
+
+      function renderTaskSections(containerId, student, isTeacher) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+
+        const targetDays = state.showAllWeek ? DAYS : [getDayInfo(state.selectedDay)];
+        targetDays.forEach((d) => {
+          const dayTasks = student.tasks.filter((t) => t.day === d.key);
+          const section = document.createElement('div');
+          section.className = 'day-section';
+
+          const header = document.createElement('div');
+          header.className = 'day-section-header';
+
+          const left = document.createElement('span');
+          left.textContent = '12/' + d.dateNum + ' (' + d.label + ')';
+          if (d.isToday) {
+            const badge = document.createElement('span');
+            badge.className = 'today-badge';
+            badge.textContent = '오늘';
+            left.appendChild(badge);
+          }
+
+          const right = document.createElement('span');
+          right.className = 'task-time';
+          const done = dayTasks.filter((t) => t.done).length;
+          right.textContent = dayTasks.length ? ('완료 ' + done + '/' + dayTasks.length) : '계획 없음';
+
+          header.appendChild(left);
+          header.appendChild(right);
+          section.appendChild(header);
+
+          if (!dayTasks.length) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-state';
+            empty.textContent = '이 날은 등록된 계획이 없어요.';
+            section.appendChild(empty);
+          } else {
+            const list = document.createElement('div');
+            list.className = 'task-list';
+            dayTasks.forEach((task) => list.appendChild(buildTaskElement(student, task, isTeacher)));
+            section.appendChild(list);
+          }
+
+          container.appendChild(section);
+        });
+      }
+
+      function renderStudentVocab(student) {
+        const vocab = student.vocab || [];
+        const masteredCount = vocab.filter((v) => v.mastered).length;
+        const pendingList = vocab.filter((v) => !v.mastered);
+        const rate = calcRate(vocab, 'mastered');
+
+        document.getElementById('vocabStudentTitle').textContent = student.name + ' 학생의 어휘 학습';
+        document.getElementById('vocabProgressSub').textContent = '암기 완료 ' + masteredCount + ' / ' + vocab.length + '개 · 반복 대기 ' + pendingList.length + '개';
+        document.getElementById('vocabRateText').textContent = rate + '%';
+        document.getElementById('vocabProgressFill').style.width = rate + '%';
+
+        const flashBox = document.getElementById('flashcardContainer');
+        flashBox.innerHTML = '';
+
+        if (!pendingList.length) {
+          const doneTitle = document.createElement('div');
+          doneTitle.className = 'flash-word';
+          doneTitle.textContent = '모두 암기 완료!';
+          const doneSub = document.createElement('div');
+          doneSub.className = 'flash-example';
+          doneSub.textContent = '등록된 모든 단어를 외웠어요. 다시 복습하려면 초기화할 수 있어요.';
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'primary-btn';
+          resetBtn.style.marginTop = '14px';
+          resetBtn.textContent = '전체 단어 다시 복습하기';
+          resetBtn.addEventListener('click', () => {
+            student.vocab.forEach((v) => { v.mastered = false; });
+            state.flashRevealed = false;
+            saveStudent(student);
+            render();
+          });
+          flashBox.appendChild(doneTitle);
+          flashBox.appendChild(doneSub);
+          flashBox.appendChild(resetBtn);
+        } else {
+          const current = pendingList[0];
+          const meta = document.createElement('div');
+          meta.className = 'flash-meta';
+          const catBadge = document.createElement('span');
+          catBadge.className = 'tag';
+          catBadge.textContent = current.cat;
+          const queueInfo = document.createElement('span');
+          queueInfo.textContent = '남은 반복 단어 ' + pendingList.length + '개' + (current.wrongCount > 0 ? (' · ' + current.wrongCount + '회 반복') : '');
+          meta.appendChild(catBadge);
+          meta.appendChild(queueInfo);
+
+          const wordEl = document.createElement('div');
+          wordEl.className = 'flash-word';
+          wordEl.textContent = current.word;
+
+          const hanjaEl = document.createElement('div');
+          hanjaEl.className = 'flash-hanja';
+          hanjaEl.textContent = current.hanja ? current.hanja : '';
+
+          const meaningBox = document.createElement('div');
+          meaningBox.className = 'flash-meaning-box';
+          meaningBox.addEventListener('click', () => {
+            state.flashRevealed = !state.flashRevealed;
+            render();
+          });
+
+          if (state.flashRevealed) {
+            if (current.hanjaDetail) {
+              const hdEl = document.createElement('div');
+              hdEl.className = 'flash-hanja-detail';
+              hdEl.textContent = current.hanjaDetail;
+              meaningBox.appendChild(hdEl);
+            }
+            const mEl = document.createElement('div');
+            mEl.className = 'flash-meaning';
+            mEl.textContent = current.meaning;
+            const exEl = document.createElement('div');
+            exEl.className = 'flash-example';
+            exEl.textContent = current.example || '';
+            meaningBox.appendChild(mEl);
+            if (current.example) meaningBox.appendChild(exEl);
+          } else {
+            const hintEl = document.createElement('div');
+            hintEl.className = 'flash-example';
+            hintEl.textContent = '여기를 눌러 한자 뜻·음과 의미를 확인하세요';
+            meaningBox.appendChild(hintEl);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'flash-actions';
+
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'stamp-btn';
+          retryBtn.textContent = '모르겠어요 (다시 보기)';
+          retryBtn.addEventListener('click', () => {
+            current.wrongCount = (current.wrongCount || 0) + 1;
+            const idx = student.vocab.findIndex((v) => v.id === current.id);
+            if (idx > -1) {
+              const [moved] = student.vocab.splice(idx, 1);
+              student.vocab.push(moved);
+            }
+            state.flashRevealed = false;
+            saveStudent(student);
+            render();
+          });
+
+          const okBtn = document.createElement('button');
+          okBtn.type = 'button';
+          okBtn.className = 'primary-btn';
+          okBtn.textContent = '외웠어요 ✓';
+          okBtn.addEventListener('click', () => {
+            current.mastered = true;
+            state.flashRevealed = false;
+            saveStudent(student);
+            render();
+          });
+
+          actions.appendChild(retryBtn);
+          actions.appendChild(okBtn);
+
+          flashBox.appendChild(meta);
+          flashBox.appendChild(wordEl);
+          if (current.hanja) flashBox.appendChild(hanjaEl);
+          flashBox.appendChild(meaningBox);
+          flashBox.appendChild(actions);
+        }
+
+        const hideBtn = document.getElementById('btnToggleHideMeanings');
+        hideBtn.className = 'view-all-btn' + (state.hideMeanings ? ' active' : '');
+        hideBtn.textContent = state.hideMeanings ? '뜻 보이기' : '뜻 가리기';
+
+        const list = document.getElementById('studentVocabList');
+        list.innerHTML = '';
+        vocab.forEach((v) => {
+          const row = document.createElement('div');
+          row.className = 'vocab-row' + (v.mastered ? ' mastered' : '');
+
+          const left = document.createElement('div');
+          left.style.minWidth = '0';
+          const top = document.createElement('div');
+          top.style.display = 'flex';
+          top.style.alignItems = 'center';
+          top.style.gap = '6px';
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = v.cat;
+          const w = document.createElement('span');
+          w.className = 'vocab-word-title';
+          w.textContent = v.word + (v.hanja ? (' (' + v.hanja + ')') : '');
+          top.appendChild(tag);
+          top.appendChild(w);
+
+          const m = document.createElement('div');
+          m.className = 'vocab-meaning-text' + (state.hideMeanings ? ' vocab-meaning-hidden' : '');
+          m.textContent = (v.hanjaDetail ? (v.hanjaDetail + ' · ') : '') + v.meaning;
+
+          left.appendChild(top);
+          left.appendChild(m);
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'reset-link';
+          toggleBtn.textContent = v.mastered ? '암기완료' : '반복중';
+          toggleBtn.addEventListener('click', () => {
+            v.mastered = !v.mastered;
+            saveStudent(student);
+            render();
+          });
+
+          row.appendChild(left);
+          row.appendChild(toggleBtn);
+          list.appendChild(row);
+        });
+      }
+
+      function renderStudentView() {
+        const strip = document.getElementById('studentSelectorStrip');
+        strip.innerHTML = '';
+        state.students.forEach((s) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'student-chip' + (s.id === state.activeStudentId ? ' active' : '');
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = s.name + ' (' + s.grade + ')';
+          const rateSpan = document.createElement('span');
+          rateSpan.className = 'chip-rate';
+          const r = state.tab === 'planner' ? calcRate(s.tasks, 'done') : calcRate(s.vocab || [], 'mastered');
+          rateSpan.textContent = r + '%';
+          btn.appendChild(nameSpan);
+          btn.appendChild(rateSpan);
+          btn.addEventListener('click', () => {
+            state.activeStudentId = s.id;
+            state.flashRevealed = false;
+            render();
+          });
+          strip.appendChild(btn);
+        });
+
+        const student = getActiveStudent();
+        document.getElementById('studentPlannerPane').style.display = state.tab === 'planner' ? 'block' : 'none';
+        document.getElementById('studentVocabPane').style.display = state.tab === 'vocab' ? 'block' : 'none';
+
+        if (state.tab === 'vocab') {
+          renderStudentVocab(student);
+          return;
+        }
+
+        renderWeekGrid('studentWeekGrid', student, false);
+
+        const weekBtn = document.getElementById('btnStudentWeekAll');
+        weekBtn.className = 'view-all-btn' + (state.showAllWeek ? ' active' : '');
+
+        const activeTasks = state.showAllWeek ? student.tasks : student.tasks.filter((t) => t.day === state.selectedDay);
+        const doneCount = activeTasks.filter((t) => t.done).length;
+        const rate = calcRate(activeTasks, 'done');
+        const dayInfo = getDayInfo(state.selectedDay);
+
+        document.getElementById('studentScopeLabel').textContent = state.showAllWeek ? '이번 주 전체 (12/14 ~ 12/20)' : ('12/' + dayInfo.dateNum + ' (' + dayInfo.label + ') 계획');
+        document.getElementById('studentGreeting').textContent = student.name + ' 학생의 ' + (state.showAllWeek ? '주간 계획' : dayInfo.label + '요일 계획');
+        document.getElementById('studentSubCount').textContent = '완료 ' + doneCount + ' / ' + activeTasks.length + '개';
+        document.getElementById('studentRateText').textContent = rate + '%';
+        document.getElementById('studentProgressFill').style.width = rate + '%';
+        document.getElementById('studentAddTitle').textContent = '12/' + dayInfo.dateNum + ' (' + dayInfo.label + ')에 계획 추가';
+
+        const fbBox = document.getElementById('studentFeedbackBox');
+        const fbText = document.getElementById('studentFeedbackText');
+        if (student.feedback && student.feedback.trim()) {
+          fbBox.style.display = 'block';
+          fbText.textContent = student.feedback;
+        } else {
+          fbBox.style.display = 'none';
+        }
+
+        renderCategories('studentCatRow', state.studentCat, (cat) => {
+          state.studentCat = cat;
+          render();
+        });
+
+        const presetBox = document.getElementById('quickPresets');
+        presetBox.innerHTML = '';
+        QUICK_PRESETS.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quick-chip-btn';
+          btn.textContent = '+ ' + p.cat + ' 기본';
+          btn.addEventListener('click', () => {
+            student.tasks.push({
+              id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              day: state.selectedDay,
+              cat: p.cat,
+              text: p.text,
+              done: false,
+              by: 'student',
+              editedByTeacher: false,
+              updatedAt: nowTime()
+            });
+            saveStudent(student);
+            render();
+          });
+          presetBox.appendChild(btn);
+        });
+
+        renderTaskSections('studentTaskContainer', student, false);
+      }
+
+      function renderTeacherView() {
+        const roster = document.getElementById('teacherRosterList');
+        roster.innerHTML = '';
+        document.getElementById('teacherSummaryCount').textContent = state.students.length + '명 시범 운영';
+
+        state.students.forEach((s) => {
+          const rate = state.tab === 'planner' ? calcRate(s.tasks, 'done') : calcRate(s.vocab || [], 'mastered');
+          const done = state.tab === 'planner' ? s.tasks.filter((t) => t.done).length : (s.vocab || []).filter((v) => v.mastered).length;
+          const total = state.tab === 'planner' ? s.tasks.length : (s.vocab || []).length;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'roster-item' + (s.id === state.activeStudentId ? ' active' : '');
+
+          const top = document.createElement('div');
+          top.className = 'roster-top';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = s.name + ' (' + s.grade + ')';
+          const rateSpan = document.createElement('span');
+          rateSpan.className = 'chip-rate';
+          rateSpan.textContent = rate + '%';
+          top.appendChild(nameSpan);
+          top.appendChild(rateSpan);
+
+          const sub = document.createElement('div');
+          sub.className = 'roster-sub';
+          const countSpan = document.createElement('span');
+          countSpan.textContent = (state.tab === 'planner' ? '주간 ' : '어휘 ') + done + ' / ' + total;
+          const codeSpan = document.createElement('span');
+          codeSpan.textContent = '코드 ' + s.code;
+          sub.appendChild(countSpan);
+          sub.appendChild(codeSpan);
+
+          const bar = document.createElement('div');
+          bar.className = 'mini-bar';
+          const fill = document.createElement('div');
+          fill.className = 'mini-fill';
+          fill.style.width = rate + '%';
+          bar.appendChild(fill);
+
+          btn.appendChild(top);
+          btn.appendChild(sub);
+          btn.appendChild(bar);
+          btn.addEventListener('click', () => {
+            state.activeStudentId = s.id;
+            state.editingTaskId = null;
+            render();
+          });
+          roster.appendChild(btn);
+        });
+
+        const student = getActiveStudent();
+        document.getElementById('teacherPlannerPane').style.display = state.tab === 'planner' ? 'block' : 'none';
+        document.getElementById('teacherVocabPane').style.display = state.tab === 'vocab' ? 'block' : 'none';
+
+        if (state.tab === 'vocab') {
+          const vocab = student.vocab || [];
+          document.getElementById('teacherVocabTitle').textContent = student.name + ' (' + student.grade + ') 어휘 암기 현황';
+          document.getElementById('teacherVocabRate').textContent = '암기율 ' + calcRate(vocab, 'mastered') + '%';
+          const list = document.getElementById('teacherVocabList');
+          list.innerHTML = '';
+          vocab.forEach((v) => {
+            const row = document.createElement('div');
+            row.className = 'vocab-row' + (v.mastered ? ' mastered' : '');
+            const left = document.createElement('div');
+            const top = document.createElement('div');
+            top.style.display = 'flex';
+            top.style.alignItems = 'center';
+            top.style.gap = '6px';
+            const tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.textContent = v.cat;
+            const w = document.createElement('span');
+            w.className = 'vocab-word-title';
+            w.textContent = v.word;
+            top.appendChild(tag);
+            top.appendChild(w);
+            const m = document.createElement('div');
+            m.className = 'vocab-meaning-text';
+            m.textContent = v.meaning + (v.wrongCount > 0 ? (' · 오답 반복 ' + v.wrongCount + '회') : '');
+            left.appendChild(top);
+            left.appendChild(m);
+
+            const status = document.createElement('span');
+            status.className = 'tag ' + (v.mastered ? '' : 'tag-edited');
+            status.textContent = v.mastered ? '암기완료' : '반복중';
+
+            row.appendChild(left);
+            row.appendChild(status);
+            list.appendChild(row);
+          });
+          return;
+        }
+
+        renderWeekGrid('teacherWeekGrid', student, true);
+        const weekBtn = document.getElementById('btnTeacherWeekAll');
+        weekBtn.className = 'view-all-btn' + (state.showAllWeek ? ' teacher-active' : '');
+
+        const dayInfo = getDayInfo(state.selectedDay);
+        document.getElementById('teacherDetailTitle').textContent = student.name + ' (' + student.grade + ') 주간 현황';
+        document.getElementById('teacherDetailRate').textContent = '주간 달성률 ' + calcRate(student.tasks, 'done') + '%';
+        document.getElementById('teacherAddTitle').textContent = '12/' + dayInfo.dateNum + ' (' + dayInfo.label + ')에 과제 직접 추가';
+        document.getElementById('teacherFeedbackInput').value = student.feedback || '';
+
+        renderCategories('teacherCatRow', state.teacherCat, (cat) => {
+          state.teacherCat = cat;
+          render();
+        });
+
+        renderTaskSections('teacherTaskContainer', student, true);
+      }
+
+      function render() {
+        const studentView = document.getElementById('studentView');
+        const teacherView = document.getElementById('teacherView');
+        const btnS = document.getElementById('btnStudentMode');
+        const btnT = document.getElementById('btnTeacherMode');
+        const tabP = document.getElementById('tabPlanner');
+        const tabV = document.getElementById('tabVocab');
+
+        const isTeacher = state.mode === 'teacher';
+        tabP.className = 'subnav-btn' + (state.tab === 'planner' ? (isTeacher ? ' teacher-active' : ' active') : '');
+        tabV.className = 'subnav-btn' + (state.tab === 'vocab' ? (isTeacher ? ' teacher-active' : ' active') : '');
+
+        if (!isTeacher) {
+          studentView.style.display = 'block';
+          teacherView.style.display = 'none';
+          btnS.className = 'role-btn active-student';
+          btnT.className = 'role-btn';
+          renderStudentView();
+        } else {
+          studentView.style.display = 'none';
+          teacherView.style.display = 'block';
+          btnS.className = 'role-btn';
+          btnT.className = 'role-btn active-teacher';
+          renderTeacherView();
+        }
+      }
+
+      document.getElementById('btnStudentMode').addEventListener('click', () => { state.mode = 'student'; render(); });
+      document.getElementById('btnTeacherMode').addEventListener('click', () => { state.mode = 'teacher'; render(); });
+      document.getElementById('tabPlanner').addEventListener('click', () => { state.tab = 'planner'; render(); });
+      document.getElementById('tabVocab').addEventListener('click', () => { state.tab = 'vocab'; render(); });
+
+      document.getElementById('btnStudentWeekAll').addEventListener('click', () => { state.showAllWeek = !state.showAllWeek; render(); });
+      document.getElementById('btnTeacherWeekAll').addEventListener('click', () => { state.showAllWeek = !state.showAllWeek; render(); });
+      document.getElementById('btnToggleHideMeanings').addEventListener('click', () => { state.hideMeanings = !state.hideMeanings; render(); });
+      document.getElementById('btnResetDemo').addEventListener('click', resetAll);
+
+      document.getElementById('btnToggleBatch').addEventListener('click', () => {
+        const panel = document.getElementById('batchLecturePanel');
+        const btn = document.getElementById('btnToggleBatch');
+        const isOpen = panel.style.display !== 'none';
+        panel.style.display = isOpen ? 'none' : 'flex';
+        btn.textContent = isOpen ? '+ 인강 여러 강 한 번에' : '닫기';
+      });
+
+      document.getElementById('btnCreateBatch').addEventListener('click', () => {
+        const nameEl = document.getElementById('batchCourseName');
+        const startEl = document.getElementById('batchStartNum');
+        const endEl = document.getElementById('batchEndNum');
+        const spreadMode = document.getElementById('batchSpreadMode').value;
+        const courseName = nameEl.value.trim();
+        const startNum = parseInt(startEl.value, 10) || 1;
+        const endNum = parseInt(endEl.value, 10) || startNum;
+        if (!courseName) { nameEl.focus(); return; }
+        const from = Math.min(startNum, endNum);
+        const to = Math.min(Math.max(startNum, endNum), from + 29);
+        const student = getActiveStudent();
+        const startDayIdx = DAYS.findIndex((d) => d.key === state.selectedDay);
+
+        for (let n = from; n <= to; n++) {
+          const offset = n - from;
+          const dayIdx = spreadMode === 'spread' ? ((startDayIdx + offset) % DAYS.length) : startDayIdx;
+          student.tasks.push({
+            id: 't_' + Date.now() + '_' + n + '_' + Math.random().toString(36).slice(2, 5),
+            day: DAYS[dayIdx].key,
+            cat: '인강',
+            text: courseName + ' ' + n + '강 수강',
+            done: false,
+            by: 'student',
+            editedByTeacher: false,
+            updatedAt: nowTime()
+          });
+        }
+        nameEl.value = '';
+        document.getElementById('batchLecturePanel').style.display = 'none';
+        document.getElementById('btnToggleBatch').textContent = '+ 인강 여러 강 한 번에';
+        saveStudent(student);
+        render();
+      });
+
+      document.getElementById('studentAddForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('studentTaskInput');
+        const text = input.value.trim();
+        if (!text) return;
+        const student = getActiveStudent();
+        student.tasks.push({
+          id: 't_' + Date.now(),
+          day: state.selectedDay,
+          cat: state.studentCat,
+          text: text,
+          done: false,
+          by: 'student',
+          editedByTeacher: false,
+          updatedAt: nowTime()
+        });
+        input.value = '';
+        saveStudent(student);
+        render();
+      });
+
+      function renderVocabSearchResults(query) {
+        const box = document.getElementById('vocabSearchResults');
+        box.innerHTML = '';
+        const q = query.trim();
+        if (!q) return;
+
+        let matches = [];
+        Object.keys(HANJA_DICT).forEach((k) => {
+          if (k.includes(q)) {
+            matches = matches.concat(HANJA_DICT[k]);
+          }
+        });
+
+        if (!matches.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = '시안에서는 "제재, 사사, 지양, 지향, 함의, 모순, 괄목상대" 등을 검색해 보실 수 있어요. (실제 웹앱에서는 국어사전 전체 연동)';
+          box.appendChild(empty);
+          return;
+        }
+
+        matches.forEach((entry) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'dict-card';
+
+          const left = document.createElement('div');
+          left.style.minWidth = '0';
+
+          const titleRow = document.createElement('div');
+          titleRow.style.display = 'flex';
+          titleRow.style.alignItems = 'center';
+          titleRow.style.gap = '6px';
+          titleRow.style.marginBottom = '3px';
+
+          const catTag = document.createElement('span');
+          catTag.className = 'tag';
+          catTag.textContent = entry.cat;
+
+          const title = document.createElement('strong');
+          title.style.fontFamily = "'Hahmlet', serif";
+          title.style.fontSize = '15px';
+          title.textContent = entry.word + (entry.hanja ? (' (' + entry.hanja + ')') : '');
+
+          titleRow.appendChild(catTag);
+          titleRow.appendChild(title);
+
+          const detail = document.createElement('div');
+          detail.style.fontSize = '12px';
+          detail.style.color = 'var(--accent)';
+          detail.style.fontWeight = '600';
+          detail.style.marginBottom = '2px';
+          detail.textContent = entry.detail;
+
+          const meaning = document.createElement('div');
+          meaning.style.fontSize = '12.5px';
+          meaning.style.color = 'var(--ink-muted)';
+          meaning.textContent = entry.meaning;
+
+          left.appendChild(titleRow);
+          if (entry.detail) left.appendChild(detail);
+          left.appendChild(meaning);
+
+          const badge = document.createElement('span');
+          badge.className = 'dict-add-badge';
+          badge.textContent = '+ 선택 추가';
+
+          card.appendChild(left);
+          card.appendChild(badge);
+
+          card.addEventListener('click', () => {
+            const student = getActiveStudent();
+            student.vocab.unshift({
+              id: 'v_' + Date.now(),
+              cat: entry.cat,
+              word: entry.word,
+              hanja: entry.hanja,
+              hanjaDetail: entry.detail,
+              meaning: entry.meaning,
+              example: '',
+              mastered: false,
+              wrongCount: 0
+            });
+            document.getElementById('vocabSearchInput').value = '';
+            box.innerHTML = '';
+            saveStudent(student);
+            render();
+          });
+
+          box.appendChild(card);
+        });
+      }
+
+      document.getElementById('vocabSearchInput').addEventListener('input', (e) => {
+        renderVocabSearchResults(e.target.value);
+      });
+
+      document.getElementById('btnClearVocabSearch').addEventListener('click', () => {
+        document.getElementById('vocabSearchInput').value = '';
+        document.getElementById('vocabSearchResults').innerHTML = '';
+      });
+
+      document.getElementById('teacherVocabForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const wEl = document.getElementById('tVocabWordInput');
+        const mEl = document.getElementById('tVocabMeaningInput');
+        const cEl = document.getElementById('tVocabCatSelect');
+        const w = wEl.value.trim();
+        const m = mEl.value.trim();
+        if (!w || !m) return;
+        const student = getActiveStudent();
+        student.vocab.unshift({
+          id: 'v_' + Date.now(),
+          cat: cEl.value,
+          word: w,
+          meaning: m,
+          example: '',
+          mastered: false,
+          wrongCount: 0
+        });
+        wEl.value = '';
+        mEl.value = '';
+        saveStudent(student);
+        render();
+      });
+
+      document.getElementById('teacherFeedbackForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('teacherFeedbackInput');
+        const student = getActiveStudent();
+        student.feedback = input.value.trim();
+        saveStudent(student);
+        render();
+      });
+
+      document.getElementById('teacherAddTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('teacherTaskInput');
+        const text = input.value.trim();
+        if (!text) return;
+        const student = getActiveStudent();
+        student.tasks.push({
+          id: 't_' + Date.now(),
+          day: state.selectedDay,
+          cat: state.teacherCat,
+          text: text,
+          done: false,
+          by: 'teacher',
+          editedByTeacher: false,
+          updatedAt: nowTime()
+        });
+        input.value = '';
+        saveStudent(student);
+        render();
+      });
+
+      loadStudents();
+      render();
+    })();
+  </script>
+</body>
+</html>
