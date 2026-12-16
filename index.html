@@ -2803,7 +2803,7 @@
       const KDICT_SEARCH_API = 'https://kdict.korean.go.kr/standard/api/search.do';
       const KDICT_VIEW_API = 'https://kdict.korean.go.kr/standard/api/view.do';
       const KDICT_PROXY_PREFIX = 'https://r.jina.ai/';
-      const KDICT_CACHE_KEY = 'jd_kdict_search_cache_v1';
+      const KDICT_CACHE_KEY = 'jd_kdict_search_cache_v2';
       const KDICT_CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
       const kdictViewCache = {};
 
@@ -3086,7 +3086,14 @@
       }
 
       function renderKdictSearchResult(result, q) {
-        const items = sortKdictCandidates(result.items || [], q);
+        // 캐시된 결과라도 한자 훈음·분류는 현재 매핑(HANJA_HUN)으로 다시 계산합니다.
+        const items = sortKdictCandidates(result.items || [], q).map((it) => {
+          if (it.builtin) return it;
+          return Object.assign({}, it, {
+            detail: buildHanjaDetail(it.hanja || ''),
+            cat: inferVocabCat(it.word, it.hanja || '')
+          });
+        });
         if (!items.length) {
           const builtin = builtinCandidates(q);
           let heading = '표준국어대사전에 ‘' + q + '’ 검색 결과가 없어요.';
