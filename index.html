@@ -253,6 +253,114 @@
       margin-bottom: 14px;
     }
 
+
+    /* 학생 고유 번호 잠금 */
+    .student-gate {
+      max-width: 420px;
+      margin: 18px auto 14px;
+      padding: 26px 20px 22px;
+      text-align: center;
+    }
+
+    .gate-icon {
+      font-size: 30px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .gate-title {
+      font-family: 'Hahmlet', serif;
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .gate-sub {
+      margin: 0 auto 16px;
+      max-width: 300px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 260px;
+      margin: 0 auto;
+    }
+
+    .student-code-input {
+      letter-spacing: 0.3em;
+      text-indent: 0.3em;
+      font-size: 22px;
+      padding: 12px 8px;
+    }
+
+    .student-code-input:focus {
+      border-color: var(--accent);
+    }
+
+    .student-code-input.shake {
+      border-color: var(--stamp);
+      animation: lockShake 0.28s;
+    }
+
+    .gate-btn {
+      width: 100%;
+      min-height: 46px;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .student-session-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 7px 10px 7px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--line);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .student-session-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .student-session-bar .reset-link {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+      min-height: 32px;
+      padding: 6px 10px;
+    }
+
+    .code-badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 11.5px;
+      color: var(--teacher);
+      background: var(--teacher-soft);
+      border-radius: 6px;
+      padding: 1px 6px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
     .student-strip {
       display: flex;
       gap: 8px;
@@ -1368,7 +1476,25 @@
         <div class="section-title" style="justify-content: center;">등록된 학생이 없습니다</div>
         <p class="summary-sub">선생님이 학생을 등록하면 이 화면에서 주간 계획을 확인할 수 있어요.</p>
       </div>
-      <div id="studentSelectorStrip" class="student-strip"></div>
+      <div id="studentSelectorStrip" class="student-strip" style="display: none;"></div>
+
+      <!-- 학생 고유 번호 잠금 화면 -->
+      <div id="studentGate" class="card student-gate" style="display: none;">
+        <div class="gate-icon" aria-hidden="true">🔐</div>
+        <h2 class="gate-title">학생 고유 번호 입력</h2>
+        <p class="gate-sub">선생님께 받은 고유 번호를 입력하면 본인 화면이 열립니다. 다른 학생의 계획과 어휘장은 보이지 않아요.</p>
+        <form id="studentGateForm" class="gate-form" autocomplete="off">
+          <input id="studentGateInput" class="lock-input student-code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" autocomplete="one-time-code" aria-label="학생 고유 번호" />
+          <p id="studentGateError" class="lock-error" style="display: none;" role="alert">등록되지 않은 고유 번호입니다. 선생님께 번호를 확인해 주세요.</p>
+          <button id="btnStudentUnlock" class="primary-btn gate-btn" type="submit">확인</button>
+        </form>
+      </div>
+
+      <!-- 학생 인증 후 상단 바 -->
+      <div id="studentSessionBar" class="student-session-bar" style="display: none;">
+        <span class="student-session-label">🔐 <span id="studentSessionName"></span> 학생으로 접속 중</span>
+        <button id="btnStudentLogout" class="reset-link" type="button">로그아웃</button>
+      </div>
 
       <!-- 학생: 주간 플래너 -->
       <div id="studentPlannerPane">
@@ -1533,6 +1659,9 @@
                 <input id="newStudentGradeCustom" class="text-input" type="text" placeholder="학년 직접 입력 (예: 고등 2)" maxlength="12" />
               </div>
               <div class="input-row">
+                <input id="newStudentCode" class="text-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="고유 번호 4자리 (비우면 자동 생성)" autocomplete="off" aria-label="학생 고유 번호 (선택)" />
+              </div>
+              <div class="input-row">
                 <button class="primary-btn teacher-btn" type="submit" style="margin-left: auto;">학생 추가</button>
               </div>
             </form>
@@ -1663,6 +1792,7 @@
       const TEACHER_PASSWORD = '0395';
       const TEACHER_UNLOCK_KEY = 'jd_teacher_unlocked';
       const ROSTER_KEY = STORAGE_PREFIX + 'roster';
+      const STUDENT_AUTH_KEY = 'jd_student_auth_id';
 
       // sync.mode: 'local' = 이 브라우저(localStorage) 예시 모드, 'supabase' = DB 실시간 연동
       // sync.phase: 'connecting' | 'live' | 'missing-tables' | 'error'
@@ -1673,6 +1803,7 @@
         realtime: 'idle', // 'idle' | 'connecting' | 'subscribed' | 'error'
         message: '',
         channel: null,
+        authReady: false,
         reloadTimer: null,
         seeding: false
       };
@@ -1773,6 +1904,7 @@
 
       let state = {
         mode: 'student',
+        unlockedStudentId: null,
         tab: 'planner',
         activeStudentId: 's1',
         selectedDay: '2026-12-16',
@@ -1854,7 +1986,114 @@
       }
 
       function getActiveStudent() {
+        if (state.mode === 'student') {
+          if (!state.unlockedStudentId) return null;
+          return state.students.find((s) => s.id === state.unlockedStudentId) || null;
+        }
         return state.students.find((s) => s.id === state.activeStudentId) || state.students[0] || null;
+      }
+
+      // ── 학생 고유 번호 잠금 ──────────────────────────────────────
+      function normalizeCode(value) {
+        return String(value == null ? '' : value).trim();
+      }
+
+      function readStudentAuth() {
+        try {
+          const raw = localStorage.getItem(STUDENT_AUTH_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.id) return null;
+          return { id: String(parsed.id), code: normalizeCode(parsed.code) };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveStudentAuth(student) {
+        try {
+          localStorage.setItem(STUDENT_AUTH_KEY, JSON.stringify({
+            id: student.id,
+            code: normalizeCode(student.code)
+          }));
+        } catch (e) {}
+      }
+
+      function clearStudentAuth() {
+        try { localStorage.removeItem(STUDENT_AUTH_KEY); } catch (e) {}
+        state.unlockedStudentId = null;
+      }
+
+      // 저장된 인증값(id+code)을 현재 학생 목록과 대조합니다.
+      // DB에서 학생 목록을 받아오기 전(sync.authReady=false)에는 저장값을 지우지 않습니다.
+      function resolveStudentAuth() {
+        const auth = readStudentAuth();
+        if (!auth) {
+          state.unlockedStudentId = null;
+          return null;
+        }
+        if (!sync.authReady) {
+          state.unlockedStudentId = null;
+          return null;
+        }
+        const student = state.students.find((s) => s.id === auth.id);
+        const currentCode = student ? normalizeCode(student.code) : '';
+        if (!student || !currentCode || currentCode !== auth.code) {
+          clearStudentAuth();
+          return null;
+        }
+        state.unlockedStudentId = student.id;
+        if (state.mode === 'student') state.activeStudentId = student.id;
+        return student;
+      }
+
+      function showStudentGateError(message) {
+        const err = document.getElementById('studentGateError');
+        const input = document.getElementById('studentGateInput');
+        if (err) {
+          err.textContent = message;
+          err.style.display = 'block';
+        }
+        if (input) {
+          input.classList.remove('shake');
+          void input.offsetWidth;
+          input.classList.add('shake');
+          try { input.focus(); } catch (e) {}
+        }
+      }
+
+      function unlockStudentByCode(rawCode) {
+        const code = normalizeCode(rawCode);
+        if (!code) return { ok: false, message: '고유 번호를 입력해 주세요.' };
+        if (!sync.authReady) return { ok: false, message: '학생 목록을 불러오는 중입니다. 잠시 후 다시 입력해 주세요.' };
+        const matches = state.students.filter((s) => normalizeCode(s.code) === code);
+        if (!matches.length) return { ok: false, message: '등록되지 않은 고유 번호입니다. 선생님께 번호를 확인해 주세요.' };
+        if (matches.length > 1) return { ok: false, message: '같은 고유 번호를 가진 학생이 여러 명입니다. 선생님께 번호를 확인해 주세요.' };
+        const student = matches[0];
+        saveStudentAuth(student);
+        state.unlockedStudentId = student.id;
+        state.activeStudentId = student.id;
+        state.editingTaskId = null;
+        state.flashRevealed = false;
+        state.mode = 'student';
+        return { ok: true, student: student };
+      }
+
+      function studentLogout() {
+        clearStudentAuth();
+        state.editingTaskId = null;
+        state.flashRevealed = false;
+        state.mode = 'student';
+        render();
+        const input = document.getElementById('studentGateInput');
+        const err = document.getElementById('studentGateError');
+        if (err) err.style.display = 'none';
+        if (input) {
+          input.value = '';
+          input.classList.remove('shake');
+          setTimeout(() => { try { input.focus(); } catch (e) {} }, 30);
+        }
+        showToast('로그아웃했습니다. 고유 번호를 다시 입력해 주세요.');
       }
 
       // ── 선생님 관리 잠금 ──────────────────────────────────────────
@@ -1908,26 +2147,39 @@
 
       function makeStudentCode() {
         const used = {};
-        state.students.forEach((s) => { if (s.code) used[String(s.code)] = true; });
-        for (let i = 0; i < 60; i++) {
+        state.students.forEach((s) => { const c = normalizeCode(s.code); if (c) used[c] = true; });
+        for (let i = 0; i < 80; i++) {
           const code = String(Math.floor(1000 + Math.random() * 9000));
           if (!used[code]) return code;
+        }
+        for (let n = 1000; n <= 9999; n++) {
+          if (!used[String(n)]) return String(n);
         }
         return String(Date.now()).slice(-4);
       }
 
-      async function addStudent(name, grade) {
+      async function addStudent(name, grade, requestedCode) {
         const cleanName = String(name || '').trim();
         const cleanGrade = String(grade || '').trim();
+        const wantedCode = normalizeCode(requestedCode);
         if (!cleanName) return { ok: false, message: '학생 이름을 입력해 주세요.' };
         const dup = state.students.find((s) => s.name === cleanName && (s.grade || '') === cleanGrade);
         if (dup) return { ok: false, message: '같은 이름·학년의 학생이 이미 있습니다.' };
+        if (wantedCode) {
+          if (!/^\d{4}$/.test(wantedCode)) return { ok: false, message: '고유 번호는 숫자 4자리로 입력해 주세요.' };
+          const owner = state.students.find((s) => normalizeCode(s.code) === wantedCode);
+          if (owner) return { ok: false, message: '이미 ' + owner.name + ' 학생이 쓰는 고유 번호입니다. 다른 번호를 입력해 주세요.' };
+        }
+        const newCode = wantedCode || makeStudentCode();
+        if (state.students.some((s) => normalizeCode(s.code) === newCode)) {
+          return { ok: false, message: '이미 사용 중인 고유 번호입니다. 다른 번호를 입력해 주세요.' };
+        }
 
         const student = {
           id: newId('s'),
           name: cleanName,
           grade: cleanGrade,
-          code: makeStudentCode(),
+          code: newCode,
           sortOrder: maxStudentSortOrder() + 1,
           feedback: '',
           tasks: [],
@@ -2011,10 +2263,15 @@
           const nameEl = document.createElement('span');
           nameEl.className = 'manage-name';
           nameEl.textContent = s.name;
+          const codeEl = document.createElement('span');
+          codeEl.className = 'code-badge';
+          codeEl.style.marginLeft = '6px';
+          codeEl.textContent = '번호 ' + (normalizeCode(s.code) || '—');
           const metaEl = document.createElement('span');
           metaEl.className = 'manage-meta';
-          metaEl.textContent = (s.grade || '학년 미정') + ' · 코드 ' + (s.code || '—') + ' · 계획 ' + (s.tasks || []).length + '개';
+          metaEl.textContent = (s.grade || '학년 미정') + ' · 계획 ' + (s.tasks || []).length + '개';
           left.appendChild(nameEl);
+          left.appendChild(codeEl);
           left.appendChild(metaEl);
 
           const delBtn = document.createElement('button');
@@ -2200,6 +2457,8 @@
         if (!state.students.some((s) => s.id === state.activeStudentId)) {
           state.activeStudentId = state.students.length ? state.students[0].id : null;
         }
+        sync.authReady = true;
+        resolveStudentAuth();
       }
 
       function findStudent(id) {
@@ -2242,6 +2501,7 @@
           if (!state.activeStudentId) state.activeStudentId = s.id;
           recomputeFeedback(row.id);
         }
+        resolveStudentAuth();
         render();
       }
 
@@ -2548,7 +2808,10 @@
         if (!lib || typeof lib.createClient !== 'function') {
           sync.phase = 'error';
           sync.message = 'supabase-js 라이브러리를 불러오지 못했습니다';
+          sync.authReady = true;
+          resolveStudentAuth();
           updateSyncBanner();
+          render();
           return;
         }
         try {
@@ -2558,7 +2821,10 @@
         } catch (e) {
           sync.phase = 'error';
           sync.message = e && e.message ? e.message : String(e);
+          sync.authReady = true;
+          resolveStudentAuth();
           updateSyncBanner();
+          render();
           return;
         }
 
@@ -2572,7 +2838,10 @@
             sync.phase = 'error';
             sync.message = e && e.message ? e.message : String(e);
           }
+          sync.authReady = true;
+          resolveStudentAuth();
           updateSyncBanner();
+          render();
           return;
         }
 
@@ -3101,41 +3370,55 @@
       function renderStudentView() {
         const strip = document.getElementById('studentSelectorStrip');
         const emptyBox = document.getElementById('studentEmptyBox');
+        const gate = document.getElementById('studentGate');
+        const sessionBar = document.getElementById('studentSessionBar');
+        const sessionName = document.getElementById('studentSessionName');
+        const plannerPane = document.getElementById('studentPlannerPane');
+        const vocabPane = document.getElementById('studentVocabPane');
+
+        // 학생 화면에서는 다른 학생의 이름 버튼을 절대 보여 주지 않습니다.
+        strip.innerHTML = '';
+        strip.style.display = 'none';
+
         if (!state.students.length) {
-          strip.innerHTML = '';
-          strip.style.display = 'none';
+          if (gate) gate.style.display = 'none';
+          if (sessionBar) sessionBar.style.display = 'none';
           emptyBox.style.display = 'block';
-          document.getElementById('studentPlannerPane').style.display = 'none';
-          document.getElementById('studentVocabPane').style.display = 'none';
+          plannerPane.style.display = 'none';
+          vocabPane.style.display = 'none';
           return;
         }
+
+        const unlocked = state.unlockedStudentId
+          ? state.students.find((s) => s.id === state.unlockedStudentId) || null
+          : null;
+
+        if (!unlocked) {
+          emptyBox.style.display = 'none';
+          if (gate) gate.style.display = 'block';
+          if (sessionBar) sessionBar.style.display = 'none';
+          plannerPane.style.display = 'none';
+          vocabPane.style.display = 'none';
+          return;
+        }
+
+        // 인증된 학생만 이 화면의 주인으로 고정합니다.
+        state.activeStudentId = unlocked.id;
+        if (gate) gate.style.display = 'none';
         emptyBox.style.display = 'none';
-        strip.style.display = 'flex';
-        strip.innerHTML = '';
-        state.students.forEach((s) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'student-chip' + (s.id === state.activeStudentId ? ' active' : '');
-          const nameSpan = document.createElement('span');
-          nameSpan.textContent = s.name + ' (' + s.grade + ')';
-          const rateSpan = document.createElement('span');
-          rateSpan.className = 'chip-rate';
-          const r = state.tab === 'planner' ? calcRate(s.tasks, 'done') : calcRate(s.vocab || [], 'mastered');
-          rateSpan.textContent = r + '%';
-          btn.appendChild(nameSpan);
-          btn.appendChild(rateSpan);
-          btn.addEventListener('click', () => {
-            state.activeStudentId = s.id;
-            state.flashRevealed = false;
-            render();
-          });
-          strip.appendChild(btn);
-        });
+        if (sessionBar) sessionBar.style.display = 'flex';
+        if (sessionName) sessionName.textContent = unlocked.name + ' (' + (unlocked.grade || '학년 미정') + ')';
 
         const student = getActiveStudent();
-        if (!student) return;
-        document.getElementById('studentPlannerPane').style.display = state.tab === 'planner' ? 'block' : 'none';
-        document.getElementById('studentVocabPane').style.display = state.tab === 'vocab' ? 'block' : 'none';
+        if (!student || student.id !== unlocked.id) {
+          if (sessionBar) sessionBar.style.display = 'none';
+          if (gate) gate.style.display = 'block';
+          plannerPane.style.display = 'none';
+          vocabPane.style.display = 'none';
+          return;
+        }
+        plannerPane.style.display = state.tab === 'planner' ? 'block' : 'none';
+        vocabPane.style.display = state.tab === 'vocab' ? 'block' : 'none';
 
         if (state.tab === 'vocab') {
           renderStudentVocab(student);
@@ -3242,7 +3525,8 @@
           const countSpan = document.createElement('span');
           countSpan.textContent = (state.tab === 'planner' ? '주간 ' : '어휘 ') + done + ' / ' + total;
           const codeSpan = document.createElement('span');
-          codeSpan.textContent = '코드 ' + s.code;
+          codeSpan.className = 'code-badge';
+          codeSpan.textContent = '번호 ' + (normalizeCode(s.code) || '—');
           sub.appendChild(countSpan);
           sub.appendChild(codeSpan);
 
@@ -3357,8 +3641,14 @@
           render();
           return;
         }
+        resolveStudentAuth();
         tabP.className = 'subnav-btn' + (state.tab === 'planner' ? (isTeacher ? ' teacher-active' : ' active') : '');
         tabV.className = 'subnav-btn' + (state.tab === 'vocab' ? (isTeacher ? ' teacher-active' : ' active') : '');
+        const subnav = document.querySelector('.subnav');
+        if (subnav) {
+          const showTabs = isTeacher || !!state.unlockedStudentId;
+          subnav.style.display = showTabs ? 'flex' : 'none';
+        }
 
         if (!isTeacher) {
           studentView.style.display = 'block';
@@ -3434,6 +3724,38 @@
         showToast('선생님 관리를 잠갔습니다.');
       });
 
+      // ── 학생 고유 번호 잠금 화면 ────────────────────────────────
+      document.getElementById('studentGateInput').addEventListener('input', (e) => {
+        const digits = String(e.target.value || '').replace(/\D/g, '').slice(0, 8);
+        if (e.target.value !== digits) e.target.value = digits;
+        const err = document.getElementById('studentGateError');
+        if (err && err.style.display !== 'none') err.style.display = 'none';
+        e.target.classList.remove('shake');
+      });
+
+      document.getElementById('studentGateForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('studentGateInput');
+        const err = document.getElementById('studentGateError');
+        const result = unlockStudentByCode(input ? input.value : '');
+        if (!result.ok) {
+          showStudentGateError(result.message);
+          if (input) input.value = '';
+          if (err) err.style.display = 'block';
+          return;
+        }
+        if (err) err.style.display = 'none';
+        if (input) {
+          input.value = '';
+          input.classList.remove('shake');
+        }
+        state.tab = 'planner';
+        render();
+        showToast(result.student.name + ' 학생 화면을 열었습니다.');
+      });
+
+      document.getElementById('btnStudentLogout').addEventListener('click', studentLogout);
+
       // ── 학생 추가 폼 ──────────────────────────────────────────
       document.getElementById('newStudentGrade').addEventListener('change', (e) => {
         const row = document.getElementById('newStudentGradeCustomRow');
@@ -3443,23 +3765,36 @@
         if (isCustom) { try { custom.focus(); } catch (e2) {} }
       });
 
+      document.getElementById('newStudentCode').addEventListener('input', (e) => {
+        const digits = String(e.target.value || '').replace(/\D/g, '').slice(0, 4);
+        if (e.target.value !== digits) e.target.value = digits;
+      });
+
       document.getElementById('teacherAddStudentForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const nameEl = document.getElementById('newStudentName');
         const gradeEl = document.getElementById('newStudentGrade');
         const customEl = document.getElementById('newStudentGradeCustom');
+        const codeEl = document.getElementById('newStudentCode');
         const name = nameEl.value.trim();
         const grade = gradeEl.value === 'custom' ? customEl.value.trim() : gradeEl.value;
+        const code = codeEl ? codeEl.value.trim() : '';
         if (!name) { nameEl.focus(); return; }
         if (gradeEl.value === 'custom' && !grade) { customEl.focus(); return; }
+        if (code && !/^\d{4}$/.test(code)) {
+          showToast('⚠️ 고유 번호는 숫자 4자리로 입력해 주세요.');
+          if (codeEl) codeEl.focus();
+          return;
+        }
 
-        const result = await addStudent(name, grade);
+        const result = await addStudent(name, grade, code);
         if (!result.ok) {
           showToast('⚠️ ' + result.message);
           return;
         }
         nameEl.value = '';
         customEl.value = '';
+        if (codeEl) codeEl.value = '';
         gradeEl.value = '고1';
         document.getElementById('newStudentGradeCustomRow').style.display = 'none';
         showToast(result.student.name + ' 학생을 추가했습니다.');
