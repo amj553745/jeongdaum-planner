@@ -33,7 +33,9 @@ create trigger trg_push_subscriptions_updated_at
   for each row execute function public.jd_set_updated_at();
 
 -- 2) 권한 + RLS (기존 앱과 같은 anon/authenticated 오픈 정책)
-grant select, insert, update, delete on public.push_subscriptions to anon, authenticated;
+--    · service_role: Edge Function(send-feedback-push)이 구독 목록 조회·만료 구독 삭제를 할 때 사용
+--      (service_role 은 RLS 를 우회하므로 별도 정책 없이 테이블 권한만 부여)
+grant select, insert, update, delete on public.push_subscriptions to anon, authenticated, service_role;
 
 alter table public.push_subscriptions enable row level security;
 
