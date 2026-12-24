@@ -146,7 +146,7 @@
       color: #FFFFFF;
     }
 
-    /* 서브 메뉴 탭 (주간 플래너 / 어휘장) */
+    /* 서브 메뉴 탭 (주간 플래너 / 어휘장 / 오답노트 / 기상 미션) */
     .subnav {
       display: flex;
       gap: 8px;
@@ -154,7 +154,8 @@
     }
 
     .subnav-btn {
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink-muted);
@@ -164,6 +165,11 @@
       padding: 10px 12px;
       border-radius: 12px;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .subnav-short {
+      display: none;
     }
 
     .subnav-btn.active {
@@ -1886,16 +1892,191 @@
       line-height: 1;
     }
 
+    /* ── 아침 기상 미션 ─────────────────────────────────────────── */
+    .wakeup-today-card {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface) 72%);
+    }
+
+    .wakeup-date {
+      font-family: 'Hahmlet', serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+
+    .wakeup-status {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .wakeup-status strong {
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+
+    .wakeup-capture-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 16px 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(30, 77, 64, 0.22);
+    }
+
+    .wakeup-capture-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .wakeup-capture-btn.done {
+      background: var(--surface);
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+      box-shadow: none;
+    }
+
+    .wakeup-capture-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .wakeup-upload-status {
+      margin-top: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .wakeup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wakeup-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wakeup-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wakeup-item-head-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .wakeup-item-date {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .wakeup-item-name {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .wakeup-item-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .wakeup-summary-line {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 9px;
+    }
+
+    .wakeup-summary-line strong {
+      color: var(--accent);
+    }
+
+    .wakeup-summary-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .wakeup-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .wakeup-chip.active {
+      border-color: var(--teacher);
+    }
+
+    .wakeup-chip.done {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .wakeup-chip .wakeup-chip-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
     @media (max-width: 480px) {
       .subnav {
-        gap: 6px;
+        gap: 5px;
       }
 
       .subnav-btn {
-        font-size: 12px;
-        padding: 9px 4px;
-        letter-spacing: -0.02em;
+        font-size: 11.5px;
+        padding: 9px 3px;
+        letter-spacing: -0.03em;
         white-space: nowrap;
+      }
+
+      .subnav-long {
+        display: none;
+      }
+
+      .subnav-short {
+        display: inline;
       }
 
       .note-thumb {
@@ -1922,9 +2103,10 @@
     </header>
 
     <div class="subnav">
-      <button id="tabPlanner" class="subnav-btn active" type="button">📅 주간 플래너</button>
-      <button id="tabVocab" class="subnav-btn" type="button">📖 반복 어휘장</button>
+      <button id="tabPlanner" class="subnav-btn active" type="button">📅 <span class="subnav-long">주간 플래너</span><span class="subnav-short">플래너</span></button>
+      <button id="tabVocab" class="subnav-btn" type="button">📖 <span class="subnav-long">반복 어휘장</span><span class="subnav-short">어휘장</span></button>
       <button id="tabError" class="subnav-btn" type="button">📝 오답노트</button>
+      <button id="tabWakeup" class="subnav-btn" type="button">⏰ 기상 미션</button>
     </div>
 
     <div class="demo-banner" id="syncBanner">
@@ -2130,6 +2312,33 @@
           <div id="studentNoteList" class="note-list"></div>
         </section>
       </div>
+
+      <!-- 학생: 아침 기상 미션 -->
+      <div id="studentWakeupPane" style="display: none;">
+        <section class="card wakeup-today-card">
+          <div class="section-title">
+            <span>오늘의 기상 미션</span>
+            <span id="wakeupTodayBadge" class="note-badge pending">미인증</span>
+          </div>
+          <div id="wakeupTodayDate" class="wakeup-date"></div>
+          <p id="wakeupTodayStatus" class="wakeup-status"></p>
+          <input id="wakeupFileInput" type="file" accept="image/*" capture="environment" style="display: none;" aria-hidden="true" tabindex="-1" />
+          <button id="btnWakeupCapture" class="wakeup-capture-btn" type="button">
+            <span class="wakeup-capture-icon" aria-hidden="true">📷</span>
+            <span id="wakeupCaptureLabel">사진 찍어 인증하기</span>
+          </button>
+          <div id="wakeupUploadStatus" class="wakeup-upload-status" style="display: none;">사진 올리고 있어요…</div>
+          <p class="note-notice">사진을 찍으면 자동으로 올라가고 서버 기준 인증 시각이 기록돼요.</p>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <span>내 기상 인증 기록</span>
+            <span id="studentWakeupCount" class="task-time"></span>
+          </div>
+          <div id="studentWakeupList" class="wakeup-list"></div>
+        </section>
+      </div>
     </main>
 
     <!-- 선생님 뷰 -->
@@ -2276,15 +2485,39 @@
             </section>
             <div id="teacherNoteList" class="note-list"></div>
           </div>
+
+          <!-- 선생님: 아침 기상 미션 -->
+          <div id="teacherWakeupPane" style="display: none;">
+            <section class="card">
+              <div class="section-title">
+                <span>⏰ 기상 미션 인증 현황</span>
+                <span id="teacherWakeupCount" class="task-time"></span>
+              </div>
+              <p id="teacherWakeupSummaryLine" class="wakeup-summary-line"></p>
+              <div id="teacherWakeupSummary" class="wakeup-summary-grid"></div>
+              <div class="note-filter-bar" style="margin-top: 12px;">
+                <div id="wakeupRangeFilter" class="note-filter-group" role="group" aria-label="기간 필터">
+                  <button type="button" class="cat-pill active" data-filter="today">오늘</button>
+                  <button type="button" class="cat-pill" data-filter="all">전체 기록</button>
+                </div>
+                <div id="wakeupScopeFilter" class="note-filter-group" role="group" aria-label="학생 범위 필터">
+                  <button type="button" class="cat-pill active" data-filter="all">전체 학생</button>
+                  <button type="button" class="cat-pill" data-filter="selected">선택한 학생</button>
+                </div>
+              </div>
+              <p id="teacherWakeupScopeLabel" class="note-notice"></p>
+            </section>
+            <div id="teacherWakeupList" class="wakeup-list"></div>
+          </div>
         </section>
       </div>
     </main>
   </div>
 
   <!-- 오답노트 사진 확대 보기 -->
-  <div id="noteLightbox" class="note-lightbox" style="display: none;" role="dialog" aria-modal="true" aria-label="오답 사진 크게 보기">
+  <div id="noteLightbox" class="note-lightbox" style="display: none;" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
     <button id="btnNoteLightboxClose" class="note-lightbox-close" type="button" aria-label="닫기">✕</button>
-    <img id="noteLightboxImg" class="note-lightbox-img" alt="오답 사진 확대 보기" />
+    <img id="noteLightboxImg" class="note-lightbox-img" alt="사진 확대 보기" />
   </div>
 
   <!-- 피드백 알림 안내 -->
@@ -2339,6 +2572,7 @@
       const STORAGE_PREFIX = 'jd_weekly_v4_';
       const ERROR_NOTE_CATS = ['독서', '문학', '언매·문법', '모의고사', '기타'];
       const ERROR_NOTE_BUCKET = 'error-notes';
+      const WAKEUP_BUCKET = 'wakeup-missions';
       const MAX_NOTE_EDGE = 1600;
 
       // ── Supabase 연결 설정 ──────────────────────────────────────────
@@ -2479,15 +2713,19 @@
         comments: [],
         errorNotes: [],
         errorNoteComments: [],
+        wakeupMissions: [],
         noteCat: '독서',
         noteStatusFilter: 'all',
-        noteScopeFilter: 'all'
+        noteScopeFilter: 'all',
+        wakeupRangeFilter: 'today',
+        wakeupScopeFilter: 'all'
       };
 
       // 오답노트 업로드 전 임시 사진과 댓글 입력 초안
       let noteDraft = { blob: null, ext: '', previewUrl: '' };
       let noteUploading = false;
       const noteDrafts = {};
+      let wakeupUploading = false;
 
       function nowTime() {
         const d = new Date();
@@ -3272,26 +3510,29 @@
 
       async function fetchAllFromDb() {
         const c = sync.client;
-        const [sRes, tRes, vRes, cRes, enRes, encRes] = await Promise.all([
+        const [sRes, tRes, vRes, cRes, enRes, encRes, wmRes] = await Promise.all([
           c.from('students').select('*').order('sort_order', { ascending: true }),
           c.from('tasks').select('*').order('sort_order', { ascending: true }),
           c.from('vocab_items').select('*').order('sort_order', { ascending: true }),
           c.from('teacher_comments').select('*').order('created_at', { ascending: true }),
           c.from('error_notes').select('*').order('created_at', { ascending: false }),
-          c.from('error_note_comments').select('*').order('created_at', { ascending: true })
+          c.from('error_note_comments').select('*').order('created_at', { ascending: true }),
+          c.from('wakeup_missions').select('*').order('captured_at', { ascending: false })
         ]);
         const firstErr = sRes.error || tRes.error || vRes.error || cRes.error;
         if (firstErr) throw firstErr;
-        // 오답노트 테이블이 아직 없어도(스키마 미적용) 기존 기능은 그대로 동작하게 합니다.
+        // 오답노트·기상 미션 테이블이 아직 없어도(스키마 미적용) 기존 기능은 그대로 동작하게 합니다.
         const noteErr = enRes.error || encRes.error;
         if (noteErr && !isMissingTableError(noteErr)) throw noteErr;
+        if (wmRes.error && !isMissingTableError(wmRes.error)) throw wmRes.error;
         return {
           students: sRes.data || [],
           tasks: tRes.data || [],
           vocab: vRes.data || [],
           comments: cRes.data || [],
           errorNotes: enRes.error ? [] : (enRes.data || []),
-          errorNoteComments: encRes.error ? [] : (encRes.data || [])
+          errorNoteComments: encRes.error ? [] : (encRes.data || []),
+          wakeupMissions: wmRes.error ? [] : (wmRes.data || [])
         };
       }
 
@@ -3323,6 +3564,7 @@
         state.comments = (data.comments || []).slice();
         state.errorNotes = (data.errorNotes || []).slice();
         state.errorNoteComments = (data.errorNoteComments || []).slice();
+        state.wakeupMissions = (data.wakeupMissions || []).slice();
         state.students = data.students.map((row) => byId[row.id]);
         state.students.forEach((s) => recomputeFeedback(s.id));
         if (!state.students.some((s) => s.id === state.activeStudentId)) {
@@ -3356,6 +3598,7 @@
           state.comments = state.comments.filter((c) => c.student_id !== row.id);
           state.errorNotes = state.errorNotes.filter((n) => n.student_id !== row.id);
           state.errorNoteComments = state.errorNoteComments.filter((c) => c.student_id !== row.id);
+          state.wakeupMissions = state.wakeupMissions.filter((m) => m.student_id !== row.id);
           if (state.activeStudentId === row.id) {
             state.activeStudentId = state.students.length ? state.students[0].id : null;
           }
@@ -3453,6 +3696,19 @@
         render();
       }
 
+      function handleWakeupEvent(payload) {
+        const row = payload.eventType === 'DELETE' ? payload.old : payload.new;
+        if (!row || !row.id) return;
+        if (payload.eventType === 'DELETE') {
+          state.wakeupMissions = state.wakeupMissions.filter((m) => m.id !== row.id);
+        } else {
+          const idx = state.wakeupMissions.findIndex((m) => m.id === row.id);
+          if (idx > -1) state.wakeupMissions[idx] = row;
+          else state.wakeupMissions.push(row);
+        }
+        render();
+      }
+
       function subscribeRealtime() {
         if (!sync.client) return;
         if (sync.channel) {
@@ -3469,7 +3725,8 @@
             .on('postgres_changes', { event: '*', schema: 'public', table: 'vocab_items' }, handleVocabEvent)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'teacher_comments' }, handleCommentEvent)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'error_notes' }, handleErrorNoteEvent)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'error_note_comments' }, handleErrorNoteCommentEvent);
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'error_note_comments' }, handleErrorNoteCommentEvent)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'wakeup_missions' }, handleWakeupEvent);
           sync.channel = ch;
           ch.subscribe((status, err) => {
             if (status === 'SUBSCRIBED') {
@@ -3686,7 +3943,14 @@
           const notePaths = (state.errorNotes || []).map((n) => n.storage_path).filter(Boolean);
           if (notePaths.length) await c.storage.from(ERROR_NOTE_BUCKET).remove(notePaths);
         } catch (e) {}
+        // 기상 미션 사진도 Storage 에서 함께 정리합니다.
+        try {
+          const wakePaths = (state.wakeupMissions || []).map((m) => m.storage_path).filter(Boolean);
+          if (wakePaths.length) await c.storage.from(WAKEUP_BUCKET).remove(wakePaths);
+        } catch (e) {}
         const deleted = await runDbWrite('예시 초기화(삭제)', async () => {
+          const r0 = await c.from('wakeup_missions').delete().neq('id', '');
+          if (r0.error) return r0;
           const r1 = await c.from('tasks').delete().neq('id', '');
           if (r1.error) return r1;
           const r2 = await c.from('vocab_items').delete().neq('id', '');
@@ -4790,6 +5054,364 @@
         notes.forEach((n) => list.appendChild(buildNoteCard(n, { mode: 'teacher' })));
       }
 
+      // ── 아침 기상 미션 (사진 자동 업로드 + 서버 기준 시각) ─────────────
+      function pad2(n) { return String(n).padStart(2, '0'); }
+
+      function kstParts(value) {
+        const d = value instanceof Date ? value : new Date(value);
+        if (isNaN(d.getTime())) return null;
+        const k = new Date(d.getTime() + 9 * 3600 * 1000);
+        const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+        return {
+          y: k.getUTCFullYear(),
+          m: k.getUTCMonth() + 1,
+          d: k.getUTCDate(),
+          dow: dowNames[k.getUTCDay()],
+          hh: k.getUTCHours(),
+          mi: k.getUTCMinutes(),
+          ss: k.getUTCSeconds()
+        };
+      }
+
+      function todayKstKey() {
+        const p = kstParts(new Date());
+        return p.y + '-' + pad2(p.m) + '-' + pad2(p.d);
+      }
+
+      function fmtKstTimeSec(value) {
+        const p = kstParts(value);
+        if (!p) return '';
+        const h12 = p.hh % 12 === 0 ? 12 : p.hh % 12;
+        return (p.hh < 12 ? '오전' : '오후') + ' ' + pad2(h12) + ':' + pad2(p.mi) + ':' + pad2(p.ss);
+      }
+
+      function fmtKstDateLabel(value, withYear) {
+        let p;
+        if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          const d = new Date(value + 'T00:00:00Z');
+          const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+          p = { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), dow: dowNames[d.getUTCDay()] };
+        } else {
+          p = kstParts(value);
+        }
+        if (!p) return '';
+        return (withYear ? (p.y + '년 ') : '') + p.m + '월 ' + p.d + '일 (' + p.dow + ')';
+      }
+
+      function missionDateOf(m) {
+        if (m && m.mission_date) return m.mission_date;
+        const p = kstParts(m && m.captured_at);
+        return p ? (p.y + '-' + pad2(p.m) + '-' + pad2(p.d)) : '';
+      }
+
+      function missionsForStudent(studentId) {
+        return state.wakeupMissions
+          .filter((m) => m.student_id === studentId)
+          .sort((a, b) => new Date(b.captured_at).getTime() - new Date(a.captured_at).getTime());
+      }
+
+      function getTeacherFilteredMissions() {
+        const todayKey = todayKstKey();
+        let list = state.wakeupMissions.slice();
+        if (state.wakeupScopeFilter === 'selected' && state.activeStudentId) {
+          list = list.filter((m) => m.student_id === state.activeStudentId);
+        }
+        if (state.wakeupRangeFilter === 'today') {
+          list = list.filter((m) => missionDateOf(m) === todayKey);
+        }
+        list.sort((a, b) => new Date(b.captured_at).getTime() - new Date(a.captured_at).getTime());
+        return list;
+      }
+
+      function setWakeupUploadingUi(on) {
+        const btn = document.getElementById('btnWakeupCapture');
+        const status = document.getElementById('wakeupUploadStatus');
+        const label = document.getElementById('wakeupCaptureLabel');
+        if (btn) btn.disabled = on;
+        if (status) status.style.display = on ? 'block' : 'none';
+        if (label && on) label.textContent = '사진 올리고 있어요…';
+      }
+
+      function buildWakeupCard(mission, opts) {
+        const isTeacher = opts.mode === 'teacher';
+        const card = document.createElement('article');
+        card.className = 'wakeup-item';
+        card.dataset.missionId = mission.id;
+
+        const head = document.createElement('div');
+        head.className = 'wakeup-item-head';
+        const headLeft = document.createElement('div');
+        headLeft.className = 'wakeup-item-head-left';
+
+        if (isTeacher) {
+          const st = findStudent(mission.student_id);
+          const nameEl = document.createElement('span');
+          nameEl.className = 'wakeup-item-name';
+          nameEl.textContent = st ? (st.name + ' (' + (st.grade || '학년 미정') + ')') : '알 수 없는 학생';
+          headLeft.appendChild(nameEl);
+        }
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'wakeup-item-date';
+        dateEl.textContent = fmtKstDateLabel(missionDateOf(mission), false);
+        headLeft.appendChild(dateEl);
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'wakeup-item-time';
+        timeEl.textContent = '⏰ ' + fmtKstTimeSec(mission.captured_at);
+        headLeft.appendChild(timeEl);
+
+        const headRight = document.createElement('div');
+        headRight.className = 'note-head-right';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'vocab-mini-btn danger';
+        delBtn.textContent = '삭제';
+        delBtn.setAttribute('aria-label', '기상 미션 기록 삭제');
+        delBtn.addEventListener('click', () => { deleteWakeupMission(mission); });
+        headRight.appendChild(delBtn);
+
+        head.appendChild(headLeft);
+        head.appendChild(headRight);
+        card.appendChild(head);
+
+        const thumbBtn = document.createElement('button');
+        thumbBtn.type = 'button';
+        thumbBtn.className = 'note-thumb-btn';
+        thumbBtn.setAttribute('aria-label', '기상 인증 사진 크게 보기');
+        const img = document.createElement('img');
+        img.className = 'note-thumb';
+        img.loading = 'lazy';
+        img.src = mission.image_url;
+        img.alt = '기상 미션 인증 사진';
+        thumbBtn.appendChild(img);
+        thumbBtn.addEventListener('click', () => { openNoteLightbox(mission.image_url); });
+        card.appendChild(thumbBtn);
+
+        return card;
+      }
+
+      async function handleWakeupFilePicked(file) {
+        if (!file) return;
+        const student = getActiveStudent();
+        if (!student || state.mode !== 'student' || !state.unlockedStudentId) return;
+        if (wakeupUploading) return;
+        if (!/image\//i.test(String(file.type || '')) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(String(file.name || ''))) {
+          showToast('⚠️ 사진 파일만 인증할 수 있어요.');
+          return;
+        }
+        if (file.size > 40 * 1024 * 1024) {
+          showToast('⚠️ 사진 용량이 너무 커요. 다른 사진으로 다시 찍어 주세요.');
+          return;
+        }
+        if (sync.mode !== 'supabase' || !sync.client) {
+          showToast('⚠️ 서버 연결이 준비된 뒤에 기상 미션을 인증할 수 있어요.');
+          return;
+        }
+
+        wakeupUploading = true;
+        setWakeupUploadingUi(true);
+        const c = sync.client;
+        let uploadedPath = '';
+        try {
+          const prepared = await prepareNoteImage(file);
+          const missionId = newId('wm');
+          const path = student.id + '/' + missionId + '.' + prepared.ext;
+          const contentType = prepared.blob.type || ('image/' + (prepared.ext === 'jpg' ? 'jpeg' : prepared.ext));
+          const up = await c.storage.from(WAKEUP_BUCKET).upload(path, prepared.blob, {
+            contentType: contentType,
+            upsert: false,
+            cacheControl: '31536000'
+          });
+          if (up.error) throw up.error;
+          uploadedPath = path;
+          const pub = c.storage.from(WAKEUP_BUCKET).getPublicUrl(path);
+          const imageUrl = pub && pub.data ? pub.data.publicUrl : '';
+          if (!imageUrl) throw new Error('public_url_failed');
+          let clientCapturedAt = null;
+          if (typeof file.lastModified === 'number' && file.lastModified > 946684800000) { // 2000-01-01 이후
+            clientCapturedAt = new Date(file.lastModified).toISOString();
+          }
+          // captured_at · mission_date 는 서버가 기록합니다 (보내지 않음).
+          const row = {
+            id: missionId,
+            student_id: student.id,
+            image_url: imageUrl,
+            storage_path: path,
+            client_captured_at: clientCapturedAt
+          };
+          const ins = await c.from('wakeup_missions').insert(row).select().single();
+          if (ins.error) throw ins.error;
+          const saved = ins.data || row;
+          state.wakeupMissions = state.wakeupMissions.filter((m) => m.id !== missionId).concat([saved]);
+          showToast('⏰ 기상 미션 인증 완료! ' + fmtKstTimeSec(saved.captured_at) + ' (서버 기록)');
+        } catch (e) {
+          if (uploadedPath) {
+            try { await c.storage.from(WAKEUP_BUCKET).remove([uploadedPath]); } catch (e2) {}
+          }
+          showToast('⚠️ 기상 미션 업로드 실패: ' + (e && e.message ? e.message : String(e)));
+          scheduleReloadFromDb();
+        } finally {
+          wakeupUploading = false;
+          setWakeupUploadingUi(false);
+          const input = document.getElementById('wakeupFileInput');
+          if (input) input.value = '';
+          render();
+        }
+      }
+
+      async function deleteWakeupMission(mission) {
+        if (!mission) return;
+        const okConfirm = window.confirm('이 기상 미션 인증 사진을 삭제할까요?\n사진과 기록이 함께 삭제되며 되돌릴 수 없어요.');
+        if (!okConfirm) return;
+        const backup = state.wakeupMissions.slice();
+        state.wakeupMissions = state.wakeupMissions.filter((m) => m.id !== mission.id);
+        render();
+        if (sync.mode !== 'supabase' || !sync.client) return;
+        const c = sync.client;
+        const deleted = await runDbWrite('기상 미션 삭제', (cl) => cl.from('wakeup_missions').delete().eq('id', mission.id));
+        if (!deleted) {
+          state.wakeupMissions = backup;
+          render();
+          return;
+        }
+        if (mission.storage_path) {
+          try {
+            const rm = await c.storage.from(WAKEUP_BUCKET).remove([mission.storage_path]);
+            if (rm && rm.error) console.warn('wakeup storage remove failed', rm.error);
+          } catch (e) {}
+        }
+        showToast('기상 미션 기록을 삭제했어요.');
+        scheduleReloadFromDb();
+      }
+
+      function renderStudentWakeup(student) {
+        const todayKey = todayKstKey();
+        const all = missionsForStudent(student.id);
+        const todayList = all.filter((m) => missionDateOf(m) === todayKey);
+        const latestToday = todayList[0] || null;
+
+        const dateEl = document.getElementById('wakeupTodayDate');
+        const badge = document.getElementById('wakeupTodayBadge');
+        const statusEl = document.getElementById('wakeupTodayStatus');
+        const btn = document.getElementById('btnWakeupCapture');
+        const label = document.getElementById('wakeupCaptureLabel');
+
+        if (dateEl) dateEl.textContent = fmtKstDateLabel(todayKey, true);
+        if (badge) {
+          badge.className = 'note-badge ' + (latestToday ? 'done' : 'pending');
+          badge.textContent = latestToday ? '인증 완료' : '미인증';
+        }
+        if (statusEl) {
+          statusEl.textContent = '';
+          if (latestToday) {
+            statusEl.appendChild(document.createTextNode('오늘 '));
+            const strong = document.createElement('strong');
+            strong.textContent = fmtKstTimeSec(latestToday.captured_at);
+            statusEl.appendChild(strong);
+            statusEl.appendChild(document.createTextNode('에 인증했어요.' + (todayList.length > 1 ? (' (오늘 ' + todayList.length + '장)') : '')));
+          } else {
+            statusEl.textContent = '아직 오늘 인증 사진이 없어요. 사진을 찍으면 바로 올라가요!';
+          }
+        }
+        if (btn) {
+          btn.className = 'wakeup-capture-btn' + (latestToday ? ' done' : '');
+          btn.disabled = wakeupUploading;
+        }
+        if (label && !wakeupUploading) label.textContent = latestToday ? '다시 찍기' : '사진 찍어 인증하기';
+
+        const countEl = document.getElementById('studentWakeupCount');
+        if (countEl) countEl.textContent = all.length ? (all.length + '장') : '';
+        const list = document.getElementById('studentWakeupList');
+        if (!list) return;
+        list.innerHTML = '';
+        if (!all.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = '아직 기상 인증 기록이 없어요. 위에서 사진을 찍어 인증해 보세요.';
+          list.appendChild(empty);
+          return;
+        }
+        all.forEach((m) => list.appendChild(buildWakeupCard(m, { mode: 'student' })));
+      }
+
+      function renderTeacherWakeup() {
+        document.querySelectorAll('#wakeupRangeFilter .cat-pill').forEach((b) => {
+          b.className = 'cat-pill' + (b.dataset.filter === state.wakeupRangeFilter ? ' active' : '');
+        });
+        document.querySelectorAll('#wakeupScopeFilter .cat-pill').forEach((b) => {
+          b.className = 'cat-pill' + (b.dataset.filter === state.wakeupScopeFilter ? ' active' : '');
+        });
+
+        const todayKey = todayKstKey();
+        const todayMissions = state.wakeupMissions.filter((m) => missionDateOf(m) === todayKey);
+        const verifiedIds = {};
+        todayMissions.forEach((m) => {
+          const prev = verifiedIds[m.student_id];
+          if (!prev || new Date(m.captured_at).getTime() < new Date(prev.captured_at).getTime()) verifiedIds[m.student_id] = m;
+        });
+        const verifiedCount = state.students.filter((s) => verifiedIds[s.id]).length;
+
+        const lineEl = document.getElementById('teacherWakeupSummaryLine');
+        if (lineEl) {
+          lineEl.textContent = '오늘 인증 ';
+          const strong = document.createElement('strong');
+          strong.textContent = verifiedCount + ' / ' + state.students.length + '명';
+          lineEl.appendChild(strong);
+        }
+        const countEl = document.getElementById('teacherWakeupCount');
+        if (countEl) countEl.textContent = '오늘 ' + todayMissions.length + '장 · 전체 ' + state.wakeupMissions.length + '장';
+
+        const summary = document.getElementById('teacherWakeupSummary');
+        if (summary) {
+          summary.innerHTML = '';
+          state.students.forEach((s) => {
+            const m = verifiedIds[s.id];
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'wakeup-chip' + (m ? ' done' : '') + (s.id === state.activeStudentId ? ' active' : '');
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = s.name + (s.grade ? (' ' + s.grade) : '');
+            chip.appendChild(nameSpan);
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'wakeup-chip-time';
+            timeSpan.textContent = m ? ('✓ ' + fmtKstTimeSec(m.captured_at)) : '미인증';
+            chip.appendChild(timeSpan);
+            chip.addEventListener('click', () => {
+              state.activeStudentId = s.id;
+              state.editingTaskId = null;
+              render();
+            });
+            summary.appendChild(chip);
+          });
+        }
+
+        const list = getTeacherFilteredMissions();
+        const active = state.activeStudentId ? findStudent(state.activeStudentId) : null;
+        const scopeLabel = document.getElementById('teacherWakeupScopeLabel');
+        if (scopeLabel) {
+          scopeLabel.textContent = (state.wakeupRangeFilter === 'today' ? '오늘' : '전체 기록') + ' · '
+            + (state.wakeupScopeFilter === 'selected'
+              ? ('선택한 학생: ' + (active ? active.name + ' (' + (active.grade || '학년 미정') + ')' : '없음'))
+              : '전체 학생')
+            + ' · ' + list.length + '장 표시';
+        }
+
+        const listEl = document.getElementById('teacherWakeupList');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = state.wakeupRangeFilter === 'today'
+            ? '오늘 올라온 기상 미션 인증이 없어요.'
+            : '아직 올라온 기상 미션 인증이 없어요.';
+          listEl.appendChild(empty);
+          return;
+        }
+        list.forEach((m) => listEl.appendChild(buildWakeupCard(m, { mode: 'teacher' })));
+      }
+
       function renderStudentView() {
         const strip = document.getElementById('studentSelectorStrip');
         const emptyBox = document.getElementById('studentEmptyBox');
@@ -4799,6 +5421,7 @@
         const plannerPane = document.getElementById('studentPlannerPane');
         const vocabPane = document.getElementById('studentVocabPane');
         const errorPane = document.getElementById('studentErrorPane');
+        const wakePane = document.getElementById('studentWakeupPane');
 
         // 학생 화면에서는 다른 학생의 이름 버튼을 절대 보여 주지 않습니다.
         strip.innerHTML = '';
@@ -4811,6 +5434,7 @@
           plannerPane.style.display = 'none';
           vocabPane.style.display = 'none';
           if (errorPane) errorPane.style.display = 'none';
+          if (wakePane) wakePane.style.display = 'none';
           push.studentId = null;
           push.syncingFor = null;
           updatePushUi();
@@ -4828,6 +5452,7 @@
           plannerPane.style.display = 'none';
           vocabPane.style.display = 'none';
           if (errorPane) errorPane.style.display = 'none';
+          if (wakePane) wakePane.style.display = 'none';
           push.studentId = null;
           push.syncingFor = null;
           push.panelOpen = false;
@@ -4849,11 +5474,13 @@
           plannerPane.style.display = 'none';
           vocabPane.style.display = 'none';
           if (errorPane) errorPane.style.display = 'none';
+          if (wakePane) wakePane.style.display = 'none';
           return;
         }
         plannerPane.style.display = state.tab === 'planner' ? 'block' : 'none';
         vocabPane.style.display = state.tab === 'vocab' ? 'block' : 'none';
         if (errorPane) errorPane.style.display = state.tab === 'error' ? 'block' : 'none';
+        if (wakePane) wakePane.style.display = state.tab === 'wakeup' ? 'block' : 'none';
 
         // 피드백 알림 카드: 잠금 해제된 학생 기준으로 상태 동기화
         if (push.studentId !== unlocked.id) {
@@ -4879,6 +5506,11 @@
 
         if (state.tab === 'error') {
           renderStudentErrorNotes(student);
+          return;
+        }
+
+        if (state.tab === 'wakeup') {
+          renderStudentWakeup(student);
           return;
         }
 
@@ -4953,6 +5585,8 @@
           document.getElementById('teacherVocabPane').style.display = 'none';
           const errPaneEmpty = document.getElementById('teacherErrorPane');
           if (errPaneEmpty) errPaneEmpty.style.display = 'none';
+          const wakePaneEmpty = document.getElementById('teacherWakeupPane');
+          if (wakePaneEmpty) wakePaneEmpty.style.display = 'none';
           document.getElementById('teacherSummaryCount').textContent = '';
           return;
         }
@@ -4965,6 +5599,7 @@
           let done;
           let total;
           let countLabel;
+          let countText = null;
           if (state.tab === 'planner') {
             rate = calcRate(s.tasks, 'done');
             done = s.tasks.filter((t) => t.done).length;
@@ -4975,12 +5610,20 @@
             done = (s.vocab || []).filter((v) => v.mastered).length;
             total = (s.vocab || []).length;
             countLabel = '어휘 ';
-          } else {
+          } else if (state.tab === 'error') {
             const myNotes = state.errorNotes.filter((n) => n.student_id === s.id);
             total = myNotes.length;
             done = myNotes.filter((n) => noteHasTeacherFeedback(n.id)).length;
             rate = total ? Math.round((done / total) * 100) : 0;
             countLabel = '오답 ';
+          } else {
+            const todayKey = todayKstKey();
+            const myWake = missionsForStudent(s.id).filter((m) => missionDateOf(m) === todayKey);
+            total = 1;
+            done = myWake.length ? 1 : 0;
+            rate = done * 100;
+            countLabel = '기상 ';
+            countText = myWake.length ? ('오늘 기상 ✓ ' + fmtKstTimeSec(myWake[0].captured_at)) : '오늘 기상 미인증';
           }
 
           const btn = document.createElement('button');
@@ -5000,7 +5643,7 @@
           const sub = document.createElement('div');
           sub.className = 'roster-sub';
           const countSpan = document.createElement('span');
-          countSpan.textContent = countLabel + done + ' / ' + total;
+          countSpan.textContent = countText !== null ? countText : (countLabel + done + ' / ' + total);
           const codeSpan = document.createElement('span');
           codeSpan.className = 'code-badge';
           codeSpan.textContent = '번호 ' + (normalizeCode(s.code) || '—');
@@ -5030,9 +5673,16 @@
         document.getElementById('teacherPlannerPane').style.display = state.tab === 'planner' ? 'block' : 'none';
         document.getElementById('teacherVocabPane').style.display = state.tab === 'vocab' ? 'block' : 'none';
         document.getElementById('teacherErrorPane').style.display = state.tab === 'error' ? 'block' : 'none';
+        const teacherWakePane = document.getElementById('teacherWakeupPane');
+        if (teacherWakePane) teacherWakePane.style.display = state.tab === 'wakeup' ? 'block' : 'none';
 
         if (state.tab === 'error') {
           renderTeacherErrorNotes();
+          return;
+        }
+
+        if (state.tab === 'wakeup') {
+          renderTeacherWakeup();
           return;
         }
 
@@ -5117,6 +5767,7 @@
         const tabP = document.getElementById('tabPlanner');
         const tabV = document.getElementById('tabVocab');
         const tabE = document.getElementById('tabError');
+        const tabW = document.getElementById('tabWakeup');
 
         const isTeacher = state.mode === 'teacher';
         if (isTeacher && !isTeacherUnlocked()) {
@@ -5129,6 +5780,7 @@
         tabP.className = 'subnav-btn' + (state.tab === 'planner' ? (isTeacher ? ' teacher-active' : ' active') : '');
         tabV.className = 'subnav-btn' + (state.tab === 'vocab' ? (isTeacher ? ' teacher-active' : ' active') : '');
         if (tabE) tabE.className = 'subnav-btn' + (state.tab === 'error' ? (isTeacher ? ' teacher-active' : ' active') : '');
+        if (tabW) tabW.className = 'subnav-btn' + (state.tab === 'wakeup' ? (isTeacher ? ' teacher-active' : ' active') : '');
         const subnav = document.querySelector('.subnav');
         if (subnav) {
           const showTabs = isTeacher || !!state.unlockedStudentId;
@@ -5327,6 +5979,27 @@
       document.getElementById('tabPlanner').addEventListener('click', () => { state.tab = 'planner'; render(); });
       document.getElementById('tabVocab').addEventListener('click', () => { state.tab = 'vocab'; render(); });
       document.getElementById('tabError').addEventListener('click', () => { state.tab = 'error'; render(); });
+      document.getElementById('tabWakeup').addEventListener('click', () => { state.tab = 'wakeup'; render(); });
+
+      // ── 아침 기상 미션 UI ──────────────────────────────────────
+      const wakeupFileInput = document.getElementById('wakeupFileInput');
+      const btnWakeupCapture = document.getElementById('btnWakeupCapture');
+      if (btnWakeupCapture && wakeupFileInput) {
+        btnWakeupCapture.addEventListener('click', () => {
+          if (wakeupUploading) return;
+          wakeupFileInput.click();
+        });
+        wakeupFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleWakeupFilePicked(file); // 별도 버튼 없이 즉시 자동 업로드
+        });
+      }
+      document.querySelectorAll('#wakeupRangeFilter .cat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => { state.wakeupRangeFilter = btn.dataset.filter || 'today'; render(); });
+      });
+      document.querySelectorAll('#wakeupScopeFilter .cat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => { state.wakeupScopeFilter = btn.dataset.filter || 'all'; render(); });
+      });
 
       // ── 오답노트 업로드 UI ──────────────────────────────────────
       const noteFileInput = document.getElementById('studentNoteFile');
