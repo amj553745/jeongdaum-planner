@@ -1439,6 +1439,144 @@
       border: 1px dashed var(--line);
       border-radius: 12px;
     }
+
+    /* 선생님 피드백 웹 푸시 알림 */
+    .push-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 12px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface) 78%);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .push-card-main {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+
+    .push-card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .push-card-desc {
+      margin-top: 2px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    .push-btn {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 12px;
+      min-height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .push-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .push-btn.on {
+      background: var(--surface);
+      color: var(--accent);
+    }
+
+    .push-panel {
+      flex: 1 0 100%;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .push-panel-text {
+      flex: 1 1 140px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    .push-mini-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .push-mini-btn.accent {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .push-mini-btn.danger {
+      border-color: transparent;
+      background: var(--stamp-soft);
+      color: var(--stamp);
+    }
+
+    .push-guide-dialog {
+      max-width: 340px;
+      text-align: left;
+    }
+
+    .push-guide-dialog .lock-icon,
+    .push-guide-dialog .lock-title {
+      text-align: center;
+    }
+
+    .push-guide-body {
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      margin: 0 0 4px;
+      word-break: keep-all;
+    }
+
+    .push-guide-body p {
+      margin: 0 0 6px;
+    }
+
+    .push-guide-steps,
+    .push-guide-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .push-guide-steps li,
+    .push-guide-list li {
+      margin: 5px 0;
+    }
+
+    .push-guide-steps strong,
+    .push-guide-list strong {
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
@@ -1494,6 +1632,20 @@
       <div id="studentSessionBar" class="student-session-bar" style="display: none;">
         <span class="student-session-label">🔐 <span id="studentSessionName"></span> 학생으로 접속 중</span>
         <button id="btnStudentLogout" class="reset-link" type="button">로그아웃</button>
+      </div>
+
+      <!-- 학생 피드백 알림 -->
+      <div id="studentPushCard" class="push-card" style="display: none;">
+        <div class="push-card-main">
+          <div class="push-card-title">🔔 선생님 피드백 알림</div>
+          <div id="studentPushDesc" class="push-card-desc">선생님이 남긴 피드백을 폰으로 바로 알려 드려요.</div>
+        </div>
+        <button id="btnStudentPush" class="push-btn" type="button" aria-expanded="false">🔔 피드백 알림 받기</button>
+        <div id="studentPushPanel" class="push-panel" style="display: none;">
+          <span class="push-panel-text">이 기기에서 피드백 알림을 받고 있어요.</span>
+          <button id="btnStudentPushRecheck" class="push-mini-btn accent" type="button">다시 확인</button>
+          <button id="btnStudentPushOff" class="push-mini-btn danger" type="button">알림 끄기</button>
+        </div>
       </div>
 
       <!-- 학생: 주간 플래너 -->
@@ -1745,6 +1897,18 @@
     </main>
   </div>
 
+  <!-- 피드백 알림 안내 -->
+  <div id="pushGuideOverlay" class="lock-overlay" style="display: none;">
+    <div class="lock-dialog push-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="pushGuideTitle">
+      <div id="pushGuideIcon" class="lock-icon">📲</div>
+      <h2 id="pushGuideTitle" class="lock-title">알림 안내</h2>
+      <div id="pushGuideBody" class="push-guide-body"></div>
+      <div class="lock-actions">
+        <button id="btnPushGuideClose" class="primary-btn" type="button">확인</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 선생님 관리 잠금 -->
   <div id="teacherLockOverlay" class="lock-overlay" style="display: none;">
     <div class="lock-dialog" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
@@ -1793,6 +1957,8 @@
       const TEACHER_UNLOCK_KEY = 'jd_teacher_unlocked';
       const ROSTER_KEY = STORAGE_PREFIX + 'roster';
       const STUDENT_AUTH_KEY = 'jd_student_auth_id';
+      // 웹 푸시(VAPID) 공개키 — 비밀값이 아닙니다. 개인키는 Supabase Edge Function에만 있습니다.
+      const VAPID_PUBLIC_KEY = 'BO1qz4DC3PH5jz4ezIQDlLjLdGpmxgtS-Asgkvt3oe99iyWBwgbEI4fMpfkRkv-nr5VIIfCjUMFRvl6RSDRYFCY';
 
       // sync.mode: 'local' = 이 브라우저(localStorage) 예시 모드, 'supabase' = DB 실시간 연동
       // sync.phase: 'connecting' | 'live' | 'missing-tables' | 'error'
@@ -2076,6 +2242,7 @@
         state.editingTaskId = null;
         state.flashRevealed = false;
         state.mode = 'student';
+        push.announceNext = true;
         return { ok: true, student: student };
       }
 
@@ -2093,7 +2260,297 @@
           input.classList.remove('shake');
           setTimeout(() => { try { input.focus(); } catch (e) {} }, 30);
         }
+        detachPushForLogout();
         showToast('로그아웃했습니다. 고유 번호를 다시 입력해 주세요.');
+      }
+
+      // ── 선생님 피드백 웹 푸시 알림 ────────────────────────────────
+      const push = {
+        studentId: null,
+        syncingFor: null,
+        mode: 'checking', // checking | working | unsupported | ios-install | denied | off | on | offline
+        on: false,
+        panelOpen: false,
+        announceNext: false,
+        pendingDetach: null
+      };
+
+      function pushEnvInfo() {
+        const ua = navigator.userAgent || '';
+        const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const standalone = window.navigator.standalone === true ||
+          !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        return { isIOS: isIOS, standalone: standalone, iosNeedsInstall: isIOS && !standalone };
+      }
+
+      function pushBrowserSupported() {
+        return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+      }
+
+      function registerPushServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        try {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('service worker registration failed', err);
+          });
+        } catch (e) {}
+      }
+
+      function getPushRegistration() {
+        if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+        const ready = navigator.serviceWorker.ready;
+        const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 8000));
+        return Promise.race([ready, timeout]).then((reg) => reg || null).catch(() => null);
+      }
+
+      function getExistingPushSubscription() {
+        return getPushRegistration().then((reg) => {
+          if (!reg || !reg.pushManager) return null;
+          return reg.pushManager.getSubscription().catch(() => null);
+        });
+      }
+
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const raw = window.atob(base64);
+        const out = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out;
+      }
+
+      function getPushStudent() {
+        if (state.mode !== 'student' || !state.unlockedStudentId) return null;
+        return state.students.find((s) => s.id === state.unlockedStudentId) || null;
+      }
+
+      function upsertPushRow(studentId, sub) {
+        if (!sync.client || sync.mode !== 'supabase') return Promise.resolve({ ok: false, error: 'offline' });
+        let json = {};
+        try { json = typeof sub.toJSON === 'function' ? sub.toJSON() : {}; } catch (e) {}
+        const keys = json.keys || {};
+        if (!json.endpoint || !keys.p256dh || !keys.auth) return Promise.resolve({ ok: false, error: 'bad_subscription' });
+        const row = {
+          student_id: studentId,
+          endpoint: json.endpoint,
+          p256dh: keys.p256dh,
+          auth: keys.auth,
+          user_agent: String(navigator.userAgent || '').slice(0, 255)
+        };
+        return sync.client.from('push_subscriptions').upsert(row, { onConflict: 'endpoint' })
+          .then((res) => (res && res.error) ? { ok: false, error: res.error.message || 'upsert_failed' } : { ok: true })
+          .catch((e) => ({ ok: false, error: e && e.message ? e.message : String(e) }));
+      }
+
+      function deletePushRowByEndpoint(endpoint) {
+        if (!sync.client || sync.mode !== 'supabase' || !endpoint) return Promise.resolve();
+        return sync.client.from('push_subscriptions').delete().eq('endpoint', endpoint).catch(() => {});
+      }
+
+      async function syncPushForStudent(student, opts) {
+        opts = opts || {};
+        if (!student) return;
+        if (push.syncingFor === student.id && !opts.force) {
+          updatePushUi();
+          return;
+        }
+        push.syncingFor = student.id;
+        push.studentId = student.id;
+        if (push.pendingDetach) {
+          try { await push.pendingDetach; } catch (e) {}
+          push.pendingDetach = null;
+        }
+        const env = pushEnvInfo();
+        if (env.iosNeedsInstall) { push.mode = 'ios-install'; push.on = false; updatePushUi(); return; }
+        if (!pushBrowserSupported()) { push.mode = 'unsupported'; push.on = false; updatePushUi(); return; }
+        if (!sync.client || sync.mode !== 'supabase') { push.mode = 'offline'; push.on = false; updatePushUi(); return; }
+        push.mode = 'checking';
+        updatePushUi();
+        try {
+          const sub = await getExistingPushSubscription();
+          if (sub && Notification.permission === 'granted') {
+            const r = await upsertPushRow(student.id, sub);
+            if (r.ok) { push.mode = 'on'; push.on = true; }
+            else { push.mode = 'off'; push.on = false; console.warn('push binding failed', r.error); }
+          } else if (Notification.permission === 'denied') {
+            push.mode = 'denied'; push.on = false;
+          } else {
+            push.mode = 'off'; push.on = false;
+          }
+        } catch (e) {
+          push.mode = 'off'; push.on = false;
+        }
+        updatePushUi();
+        if (opts.announce && push.mode === 'on') {
+          showToast(student.name + ' 학생 알림으로 연결했어요. 피드백이 오면 이 기기로 알려 드려요.');
+        }
+      }
+
+      function enablePush(student) {
+        const env = pushEnvInfo();
+        if (env.iosNeedsInstall) { openPushGuide('ios'); return; }
+        if (!pushBrowserSupported()) {
+          showToast('이 브라우저에서는 알림을 켤 수 없어요. 아이폰은 홈 화면에 추가한 뒤 열어 주세요.');
+          return;
+        }
+        if (!sync.client || sync.mode !== 'supabase') {
+          showToast('서버 연결이 준비된 뒤에 알림을 켤 수 있어요.');
+          return;
+        }
+        if (Notification.permission === 'denied') {
+          push.mode = 'denied'; push.on = false; updatePushUi(); openPushGuide('denied');
+          return;
+        }
+        push.mode = 'working';
+        updatePushUi();
+        const ask = Notification.permission === 'granted'
+          ? Promise.resolve('granted')
+          : Notification.requestPermission().catch(() => 'default');
+        ask.then((permission) => {
+          if (permission !== 'granted') {
+            push.mode = permission === 'denied' ? 'denied' : 'off';
+            push.on = false;
+            updatePushUi();
+            if (permission === 'denied') openPushGuide('denied');
+            else showToast('알림을 켜려면 알림 권한을 허용해 주세요.');
+            return null;
+          }
+          return getPushRegistration().then((reg) => {
+            if (!reg || !reg.pushManager) { push.mode = 'unsupported'; push.on = false; updatePushUi(); return null; }
+            return reg.pushManager.getSubscription().then((existing) => {
+              if (existing) return existing;
+              return reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+              });
+            });
+          });
+        }).then((sub) => {
+          if (!sub) return null;
+          return upsertPushRow(student.id, sub).then((r) => {
+            if (!r.ok) throw new Error(r.error || 'upsert_failed');
+            push.mode = 'on'; push.on = true; push.panelOpen = false;
+            updatePushUi();
+            showToast('🔔 피드백 알림을 켰어요. 선생님이 코멘트를 남기면 알려 드려요.');
+          });
+        }).catch((e) => {
+          console.warn('push enable failed', e);
+          push.mode = 'off'; push.on = false; updatePushUi();
+          showToast('알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.');
+        });
+      }
+
+      function disablePush() {
+        push.mode = 'working';
+        updatePushUi();
+        getExistingPushSubscription().then((sub) => {
+          if (!sub) return null;
+          const endpoint = sub.endpoint;
+          return sub.unsubscribe().catch(() => false).then(() => deletePushRowByEndpoint(endpoint));
+        }).then(() => {
+          push.mode = 'off'; push.on = false; push.panelOpen = false;
+          updatePushUi();
+          showToast('알림을 껐어요. 다시 켜려면 🔔 피드백 알림 받기를 눌러 주세요.');
+        }).catch((e) => {
+          console.warn('push disable failed', e);
+          push.mode = 'on'; push.on = true; updatePushUi();
+          showToast('알림을 끄지 못했어요. 잠시 후 다시 시도해 주세요.');
+        });
+      }
+
+      function detachPushForLogout() {
+        const subP = getExistingPushSubscription();
+        push.studentId = null;
+        push.syncingFor = null;
+        push.panelOpen = false;
+        push.mode = 'checking';
+        push.on = false;
+        updatePushUi();
+        push.pendingDetach = subP.then((sub) => {
+          if (sub) return deletePushRowByEndpoint(sub.endpoint);
+          return null;
+        }).catch(() => {});
+        return push.pendingDetach;
+      }
+
+      function updatePushUi() {
+        const card = document.getElementById('studentPushCard');
+        if (!card) return;
+        const student = getPushStudent();
+        if (!student) { card.style.display = 'none'; return; }
+        const btn = document.getElementById('btnStudentPush');
+        const desc = document.getElementById('studentPushDesc');
+        const panel = document.getElementById('studentPushPanel');
+        card.style.display = 'flex';
+
+        let btnText = '🔔 피드백 알림 받기';
+        let btnDisabled = false;
+        let btnOn = false;
+        let descText = '선생님이 남긴 피드백을 폰으로 바로 알려 드려요.';
+
+        if (push.mode === 'checking') {
+          btnText = '⏳ 확인 중…'; btnDisabled = true;
+          descText = '알림 상태를 확인하고 있어요.';
+        } else if (push.mode === 'working') {
+          btnText = '⏳ 처리 중…'; btnDisabled = true;
+          descText = '알림 설정을 바꾸고 있어요.';
+        } else if (push.mode === 'ios-install') {
+          descText = '아이폰은 사파리 하단 공유(□↑) → 홈 화면에 추가 후, 홈 화면의 정다움 국어 아이콘으로 열면 알림을 받을 수 있어요.';
+        } else if (push.mode === 'denied') {
+          descText = '알림 권한이 차단돼 있어요. 기기·브라우저 설정에서 이 사이트의 알림을 허용으로 바꿔 주세요.';
+        } else if (push.mode === 'unsupported') {
+          btnDisabled = true;
+          descText = '이 브라우저에서는 웹 푸시 알림을 지원하지 않아요.';
+        } else if (push.mode === 'offline') {
+          btnDisabled = true;
+          descText = '서버에 연결되면 알림을 켤 수 있어요.';
+        } else if (push.mode === 'on') {
+          btnText = '🔔 알림 켜짐'; btnOn = true;
+          descText = '이 기기에서 피드백 알림을 받고 있어요. 버튼을 누르면 해제하거나 다시 확인할 수 있어요.';
+        }
+
+        if (btn) {
+          btn.textContent = btnText;
+          btn.disabled = btnDisabled;
+          btn.className = 'push-btn' + (btnOn ? ' on' : '');
+          btn.setAttribute('aria-expanded', (btnOn && push.panelOpen) ? 'true' : 'false');
+        }
+        if (desc) desc.textContent = descText;
+        if (panel) panel.style.display = (push.mode === 'on' && push.panelOpen) ? 'flex' : 'none';
+      }
+
+      function openPushGuide(kind) {
+        const overlay = document.getElementById('pushGuideOverlay');
+        const icon = document.getElementById('pushGuideIcon');
+        const title = document.getElementById('pushGuideTitle');
+        const body = document.getElementById('pushGuideBody');
+        if (!overlay || !title || !body) return;
+        if (kind === 'denied') {
+          if (icon) icon.textContent = '🔕';
+          title.textContent = '알림 권한이 차단되어 있어요';
+          body.innerHTML = '<p>기기 설정에서 <strong>정다움 국어</strong>의 알림을 허용으로 바꿔 주세요. 바꾼 뒤 이 화면을 새로 열고 다시 눌러 주세요.</p>'
+            + '<ul class="push-guide-list">'
+            + '<li><strong>아이폰</strong>: 설정 → 알림 → 정다움 국어 → 알림 허용</li>'
+            + '<li><strong>아이폰 사파리</strong>: 설정 → 앱 → Safari → 알림 허용</li>'
+            + '<li><strong>안드로이드·크롬</strong>: 주소창의 자물쇠 또는 브라우저 설정 → 사이트 설정 → 알림 → 허용</li>'
+            + '</ul>';
+        } else {
+          if (icon) icon.textContent = '📲';
+          title.textContent = '홈 화면에 추가하면 알림을 받을 수 있어요';
+          body.innerHTML = '<p>아이폰 사파리 탭에서는 웹 푸시 알림을 받을 수 없어요. 아래 순서로 홈 화면에 추가해 주세요.</p>'
+            + '<ol class="push-guide-steps">'
+            + '<li>사파리 하단의 <strong>공유(□↑)</strong> 버튼을 눌러요.</li>'
+            + '<li><strong>홈 화면에 추가</strong>를 선택해요.</li>'
+            + '<li>홈 화면에 생긴 <strong>정다움 국어</strong> 아이콘으로 열어요.</li>'
+            + '<li>학생 고유 번호로 들어가 <strong>🔔 피드백 알림 받기</strong>를 누르면 끝!</li>'
+            + '</ol>';
+        }
+        overlay.style.display = 'flex';
+      }
+
+      function closePushGuide() {
+        const overlay = document.getElementById('pushGuideOverlay');
+        if (overlay) overlay.style.display = 'none';
       }
 
       // ── 선생님 관리 잠금 ──────────────────────────────────────────
@@ -3386,6 +3843,9 @@
           emptyBox.style.display = 'block';
           plannerPane.style.display = 'none';
           vocabPane.style.display = 'none';
+          push.studentId = null;
+          push.syncingFor = null;
+          updatePushUi();
           return;
         }
 
@@ -3399,6 +3859,10 @@
           if (sessionBar) sessionBar.style.display = 'none';
           plannerPane.style.display = 'none';
           vocabPane.style.display = 'none';
+          push.studentId = null;
+          push.syncingFor = null;
+          push.panelOpen = false;
+          updatePushUi();
           return;
         }
 
@@ -3419,6 +3883,23 @@
         }
         plannerPane.style.display = state.tab === 'planner' ? 'block' : 'none';
         vocabPane.style.display = state.tab === 'vocab' ? 'block' : 'none';
+
+        // 피드백 알림 카드: 잠금 해제된 학생 기준으로 상태 동기화
+        if (push.studentId !== unlocked.id) {
+          push.studentId = unlocked.id;
+          push.panelOpen = false;
+          push.syncingFor = null;
+          updatePushUi();
+          const announce = !!push.announceNext;
+          push.announceNext = false;
+          syncPushForStudent(unlocked, { announce: announce });
+        } else {
+          if (push.mode === 'offline' && sync.mode === 'supabase') {
+            push.syncingFor = null;
+            syncPushForStudent(unlocked, { announce: false });
+          }
+          updatePushUi();
+        }
 
         if (state.tab === 'vocab') {
           renderStudentVocab(student);
@@ -3755,6 +4236,45 @@
       });
 
       document.getElementById('btnStudentLogout').addEventListener('click', studentLogout);
+
+      // ── 피드백 알림 버튼 ──────────────────────────────────────────
+      document.getElementById('btnStudentPush').addEventListener('click', () => {
+        const student = getPushStudent();
+        if (!student) return;
+        if (push.mode === 'on') {
+          push.panelOpen = !push.panelOpen;
+          updatePushUi();
+          return;
+        }
+        if (push.mode === 'working' || push.mode === 'checking') return;
+        if (push.mode === 'ios-install') { openPushGuide('ios'); return; }
+        if (push.mode === 'denied') { openPushGuide('denied'); return; }
+        if (push.mode === 'unsupported') { showToast('이 브라우저에서는 웹 푸시 알림을 지원하지 않아요.'); return; }
+        if (push.mode === 'offline') { showToast('서버 연결이 준비된 뒤에 알림을 켤 수 있어요.'); return; }
+        enablePush(student);
+      });
+
+      document.getElementById('btnStudentPushRecheck').addEventListener('click', async () => {
+        const student = getPushStudent();
+        if (!student) return;
+        await syncPushForStudent(student, { force: true });
+        if (push.mode === 'on') showToast('알림이 켜져 있어요. 이 기기에서 피드백을 받을 수 있어요.');
+        else if (push.mode === 'off') showToast('알림이 꺼져 있어요. 🔔 피드백 알림 받기를 눌러 다시 켜 주세요.');
+        else if (push.mode === 'denied') openPushGuide('denied');
+        else if (push.mode === 'ios-install') openPushGuide('ios');
+      });
+
+      document.getElementById('btnStudentPushOff').addEventListener('click', () => { disablePush(); });
+
+      document.getElementById('btnPushGuideClose').addEventListener('click', closePushGuide);
+      document.getElementById('pushGuideOverlay').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closePushGuide();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const pushOverlay = document.getElementById('pushGuideOverlay');
+        if (pushOverlay && pushOverlay.style.display === 'flex') closePushGuide();
+      });
 
       // ── 학생 추가 폼 ──────────────────────────────────────────
       document.getElementById('newStudentGrade').addEventListener('change', (e) => {
@@ -4355,6 +4875,7 @@
         btn.addEventListener('click', handleSeedClick);
       });
 
+      registerPushServiceWorker();
       initApp();
     })();
   </script>
