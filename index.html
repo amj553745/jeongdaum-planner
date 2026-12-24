@@ -1577,6 +1577,331 @@
     .push-guide-list strong {
       color: var(--accent);
     }
+
+    /* ── 오답노트 (사진 업로드 + 댓글 피드백) ─────────────────────── */
+    .note-upload-area {
+      border: 1.5px dashed var(--accent);
+      background: var(--accent-soft);
+      border-radius: 12px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .note-upload-area:hover,
+    .note-upload-area:focus-visible {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+      outline: none;
+    }
+
+    .note-upload-icon {
+      font-size: 26px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .note-upload-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      word-break: keep-all;
+    }
+
+    .note-upload-sub {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .note-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .note-preview-img {
+      max-width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+      background: var(--surface);
+    }
+
+    .note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .note-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .note-head-left,
+    .note-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .note-student {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .note-time {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+    }
+
+    .note-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .note-badge.pending {
+      background: var(--stamp-soft);
+      color: var(--stamp);
+    }
+
+    .note-badge.done {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .note-memo {
+      font-size: 13.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: var(--surface-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .note-thumb-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .note-thumb {
+      display: block;
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      background: var(--surface-soft);
+    }
+
+    .note-comments {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border-top: 1px dashed var(--line);
+      padding-top: 9px;
+    }
+
+    .note-comment {
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      border-left: 3px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .note-comment.teacher {
+      background: var(--teacher-soft);
+      border-left-color: var(--teacher);
+    }
+
+    .note-comment.student {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+
+    .note-comment-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .note-comment-author {
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .note-comment.teacher .note-comment-author {
+      color: var(--teacher);
+    }
+
+    .note-comment.student .note-comment-author {
+      color: var(--accent);
+    }
+
+    .note-comment-side {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .note-comment-time {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+    }
+
+    .note-comment-del {
+      border: none;
+      background: transparent;
+      color: var(--stamp);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+
+    .note-comment-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    .note-comment-empty {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .note-comment-form {
+      display: flex;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .note-comment-form .text-input {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .note-comment-form .primary-btn {
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+
+    .note-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-filter-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .note-notice {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 8px 0 0;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    /* 오답 사진 확대 보기 */
+    .note-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 11, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+      cursor: zoom-out;
+    }
+
+    .note-lightbox-img {
+      max-width: 100%;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 8px;
+      cursor: default;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .note-lightbox-close {
+      position: absolute;
+      top: calc(12px + env(safe-area-inset-top));
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1C201E;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    @media (max-width: 480px) {
+      .subnav {
+        gap: 6px;
+      }
+
+      .subnav-btn {
+        font-size: 12px;
+        padding: 9px 4px;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .note-thumb {
+        max-height: 230px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1599,6 +1924,7 @@
     <div class="subnav">
       <button id="tabPlanner" class="subnav-btn active" type="button">📅 주간 플래너</button>
       <button id="tabVocab" class="subnav-btn" type="button">📖 반복 어휘장</button>
+      <button id="tabError" class="subnav-btn" type="button">📝 오답노트</button>
     </div>
 
     <div class="demo-banner" id="syncBanner">
@@ -1768,6 +2094,42 @@
           <div id="masteredVocabList" class="task-list archive-body"></div>
         </section>
       </div>
+
+      <!-- 학생: 오답노트 -->
+      <div id="studentErrorPane" style="display: none;">
+        <section class="card">
+          <div class="section-title">
+            <span>오답노트 올리기</span>
+            <span class="task-time">사진을 올리면 선생님이 댓글로 피드백해 줘요</span>
+          </div>
+          <form id="studentNoteForm" class="add-form">
+            <input id="studentNoteFile" type="file" accept="image/*" style="display: none;" aria-hidden="true" tabindex="-1" />
+            <div id="noteUploadArea" class="note-upload-area" role="button" tabindex="0" aria-label="오답 사진 선택">
+              <div class="note-upload-icon" aria-hidden="true">📷</div>
+              <div class="note-upload-text">오답 사진을 찍거나 앨범에서 선택해 주세요</div>
+              <div class="note-upload-sub">카메라 촬영 · 사진첩 선택 모두 가능해요</div>
+            </div>
+            <div id="notePreviewWrap" class="note-preview-wrap" style="display: none;">
+              <img id="notePreviewImg" class="note-preview-img" alt="선택한 오답 사진 미리보기" style="display: none;" />
+              <div id="notePreviewFallback" class="note-upload-sub" style="display: none;">미리보기를 표시할 수 없는 형식이에요. 그대로 올릴 수 있어요.</div>
+              <button id="btnNotePreviewRemove" class="vocab-mini-btn" type="button">사진 다시 고르기</button>
+            </div>
+            <div id="noteCatRow" class="cat-row"></div>
+            <input id="noteMemoInput" class="text-input" type="text" placeholder="메모 (선택) — 예: 3번 선지가 왜 틀린지 헷갈려요" maxlength="120" autocomplete="off" />
+            <div class="input-row">
+              <button id="btnNoteUpload" class="primary-btn" type="submit" style="margin-left: auto;">올리기</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <span>내가 올린 오답노트</span>
+            <span id="studentNoteCount" class="task-time"></span>
+          </div>
+          <div id="studentNoteList" class="note-list"></div>
+        </section>
+      </div>
     </main>
 
     <!-- 선생님 뷰 -->
@@ -1892,9 +2254,37 @@
             </section>
             <div id="teacherVocabList" class="task-list"></div>
           </div>
+
+          <!-- 선생님: 오답노트 피드백 -->
+          <div id="teacherErrorPane" style="display: none;">
+            <section class="card">
+              <div class="section-title">
+                <span>오답노트 피드백</span>
+                <span id="teacherNoteCount" class="task-time"></span>
+              </div>
+              <div class="note-filter-bar">
+                <div id="noteStatusFilter" class="note-filter-group" role="group" aria-label="피드백 상태 필터">
+                  <button type="button" class="cat-pill active" data-filter="all">전체</button>
+                  <button type="button" class="cat-pill" data-filter="pending">피드백 대기</button>
+                </div>
+                <div id="noteScopeFilter" class="note-filter-group" role="group" aria-label="학생 범위 필터">
+                  <button type="button" class="cat-pill active" data-filter="all">전체 학생</button>
+                  <button type="button" class="cat-pill" data-filter="selected">선택한 학생</button>
+                </div>
+              </div>
+              <p id="teacherNoteScopeLabel" class="note-notice"></p>
+            </section>
+            <div id="teacherNoteList" class="note-list"></div>
+          </div>
         </section>
       </div>
     </main>
+  </div>
+
+  <!-- 오답노트 사진 확대 보기 -->
+  <div id="noteLightbox" class="note-lightbox" style="display: none;" role="dialog" aria-modal="true" aria-label="오답 사진 크게 보기">
+    <button id="btnNoteLightboxClose" class="note-lightbox-close" type="button" aria-label="닫기">✕</button>
+    <img id="noteLightboxImg" class="note-lightbox-img" alt="오답 사진 확대 보기" />
   </div>
 
   <!-- 피드백 알림 안내 -->
@@ -1947,6 +2337,9 @@
         { cat: '어휘', text: '필수 어휘·한자성어 20개 암기' }
       ];
       const STORAGE_PREFIX = 'jd_weekly_v4_';
+      const ERROR_NOTE_CATS = ['독서', '문학', '언매·문법', '모의고사', '기타'];
+      const ERROR_NOTE_BUCKET = 'error-notes';
+      const MAX_NOTE_EDGE = 1600;
 
       // ── Supabase 연결 설정 ──────────────────────────────────────────
       // publishable key는 공개용 키입니다. (secret / service_role 키는 절대 넣지 마세요)
@@ -2083,8 +2476,18 @@
         vocabArchiveOpen: true,
         teacherUnlocked: false,
         students: [],
-        comments: []
+        comments: [],
+        errorNotes: [],
+        errorNoteComments: [],
+        noteCat: '독서',
+        noteStatusFilter: 'all',
+        noteScopeFilter: 'all'
       };
+
+      // 오답노트 업로드 전 임시 사진과 댓글 입력 초안
+      let noteDraft = { blob: null, ext: '', previewUrl: '' };
+      let noteUploading = false;
+      const noteDrafts = {};
 
       function nowTime() {
         const d = new Date();
@@ -2243,6 +2646,7 @@
         state.flashRevealed = false;
         state.mode = 'student';
         push.announceNext = true;
+        resetNoteDraft();
         return { ok: true, student: student };
       }
 
@@ -2251,6 +2655,7 @@
         state.editingTaskId = null;
         state.flashRevealed = false;
         state.mode = 'student';
+        resetNoteDraft();
         render();
         const input = document.getElementById('studentGateInput');
         const err = document.getElementById('studentGateError');
@@ -2867,19 +3272,26 @@
 
       async function fetchAllFromDb() {
         const c = sync.client;
-        const [sRes, tRes, vRes, cRes] = await Promise.all([
+        const [sRes, tRes, vRes, cRes, enRes, encRes] = await Promise.all([
           c.from('students').select('*').order('sort_order', { ascending: true }),
           c.from('tasks').select('*').order('sort_order', { ascending: true }),
           c.from('vocab_items').select('*').order('sort_order', { ascending: true }),
-          c.from('teacher_comments').select('*').order('created_at', { ascending: true })
+          c.from('teacher_comments').select('*').order('created_at', { ascending: true }),
+          c.from('error_notes').select('*').order('created_at', { ascending: false }),
+          c.from('error_note_comments').select('*').order('created_at', { ascending: true })
         ]);
         const firstErr = sRes.error || tRes.error || vRes.error || cRes.error;
         if (firstErr) throw firstErr;
+        // 오답노트 테이블이 아직 없어도(스키마 미적용) 기존 기능은 그대로 동작하게 합니다.
+        const noteErr = enRes.error || encRes.error;
+        if (noteErr && !isMissingTableError(noteErr)) throw noteErr;
         return {
           students: sRes.data || [],
           tasks: tRes.data || [],
           vocab: vRes.data || [],
-          comments: cRes.data || []
+          comments: cRes.data || [],
+          errorNotes: enRes.error ? [] : (enRes.data || []),
+          errorNoteComments: encRes.error ? [] : (encRes.data || [])
         };
       }
 
@@ -2909,6 +3321,8 @@
           byId[id].vocab.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
         });
         state.comments = (data.comments || []).slice();
+        state.errorNotes = (data.errorNotes || []).slice();
+        state.errorNoteComments = (data.errorNoteComments || []).slice();
         state.students = data.students.map((row) => byId[row.id]);
         state.students.forEach((s) => recomputeFeedback(s.id));
         if (!state.students.some((s) => s.id === state.activeStudentId)) {
@@ -2940,6 +3354,8 @@
           const idx = state.students.findIndex((s) => s.id === row.id);
           if (idx > -1) state.students.splice(idx, 1);
           state.comments = state.comments.filter((c) => c.student_id !== row.id);
+          state.errorNotes = state.errorNotes.filter((n) => n.student_id !== row.id);
+          state.errorNoteComments = state.errorNoteComments.filter((c) => c.student_id !== row.id);
           if (state.activeStudentId === row.id) {
             state.activeStudentId = state.students.length ? state.students[0].id : null;
           }
@@ -3009,6 +3425,34 @@
         render();
       }
 
+      function handleErrorNoteEvent(payload) {
+        const row = payload.eventType === 'DELETE' ? payload.old : payload.new;
+        if (!row || !row.id) return;
+        if (payload.eventType === 'DELETE') {
+          state.errorNotes = state.errorNotes.filter((n) => n.id !== row.id);
+          state.errorNoteComments = state.errorNoteComments.filter((c) => c.note_id !== row.id);
+          delete noteDrafts[row.id];
+        } else {
+          const idx = state.errorNotes.findIndex((n) => n.id === row.id);
+          if (idx > -1) state.errorNotes[idx] = row;
+          else state.errorNotes.push(row);
+        }
+        render();
+      }
+
+      function handleErrorNoteCommentEvent(payload) {
+        const row = payload.eventType === 'DELETE' ? payload.old : payload.new;
+        if (!row || !row.id) return;
+        if (payload.eventType === 'DELETE') {
+          state.errorNoteComments = state.errorNoteComments.filter((c) => c.id !== row.id);
+        } else {
+          const idx = state.errorNoteComments.findIndex((c) => c.id === row.id);
+          if (idx > -1) state.errorNoteComments[idx] = row;
+          else state.errorNoteComments.push(row);
+        }
+        render();
+      }
+
       function subscribeRealtime() {
         if (!sync.client) return;
         if (sync.channel) {
@@ -3023,7 +3467,9 @@
             .on('postgres_changes', { event: '*', schema: 'public', table: 'students' }, handleStudentEvent)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, handleTaskEvent)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'vocab_items' }, handleVocabEvent)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'teacher_comments' }, handleCommentEvent);
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'teacher_comments' }, handleCommentEvent)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'error_notes' }, handleErrorNoteEvent)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'error_note_comments' }, handleErrorNoteCommentEvent);
           sync.channel = ch;
           ch.subscribe((status, err) => {
             if (status === 'SUBSCRIBED') {
@@ -3235,6 +3681,11 @@
         const okConfirm = window.confirm('Supabase에 저장된 학생·계획·어휘·코멘트를 모두 지우고 예시 데이터로 되돌립니다. 계속할까요?');
         if (!okConfirm) return;
         const c = sync.client;
+        // 오답노트 사진도 Storage 에서 함께 정리합니다.
+        try {
+          const notePaths = (state.errorNotes || []).map((n) => n.storage_path).filter(Boolean);
+          if (notePaths.length) await c.storage.from(ERROR_NOTE_BUCKET).remove(notePaths);
+        } catch (e) {}
         const deleted = await runDbWrite('예시 초기화(삭제)', async () => {
           const r1 = await c.from('tasks').delete().neq('id', '');
           if (r1.error) return r1;
@@ -3824,6 +4275,521 @@
         });
       }
 
+      // ── 오답노트: 사진 업로드 + 댓글 피드백 ───────────────────────
+      function extFromFile(file) {
+        const type = String((file && file.type) || '').toLowerCase();
+        const map = {
+          'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/pjpeg': 'jpg',
+          'image/png': 'png', 'image/webp': 'webp',
+          'image/heic': 'heic', 'image/heif': 'heif',
+          'image/heic-sequence': 'heic', 'image/heif-sequence': 'heif'
+        };
+        if (map[type]) return map[type];
+        const name = String((file && file.name) || '').toLowerCase();
+        const m = name.match(/\.(jpe?g|png|webp|heic|heif)$/);
+        if (m) return m[1] === 'jpeg' ? 'jpg' : m[1];
+        return '';
+      }
+
+      function blobToImage(blob) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image_decode_failed')); };
+          img.src = url;
+        });
+      }
+
+      // 브라우저 Canvas 에서 최대 변 1600px · JPEG q=0.82 로 리사이즈/압축합니다.
+      // HEIC 등 브라우저가 그리지 못하는 형식은 원본 그대로 올리도록 폴백합니다.
+      async function prepareNoteImage(file) {
+        const originalExt = extFromFile(file);
+        try {
+          const img = await blobToImage(file);
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error('no_dimensions');
+          const scale = Math.min(1, MAX_NOTE_EDGE / Math.max(w, h));
+          const tw = Math.max(1, Math.round(w * scale));
+          const th = Math.max(1, Math.round(h * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = tw;
+          canvas.height = th;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('no_canvas');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, tw, th);
+          ctx.drawImage(img, 0, 0, tw, th);
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+          if (!blob) throw new Error('toBlob_failed');
+          return { blob, ext: 'jpg', previewUrl: URL.createObjectURL(blob) };
+        } catch (e) {
+          if (!originalExt) throw new Error('unsupported_type');
+          return { blob: file, ext: originalExt, previewUrl: URL.createObjectURL(file) };
+        }
+      }
+
+      function resetNoteDraft() {
+        if (noteDraft.previewUrl) { try { URL.revokeObjectURL(noteDraft.previewUrl); } catch (e) {} }
+        noteDraft = { blob: null, ext: '', previewUrl: '' };
+        const img = document.getElementById('notePreviewImg');
+        if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
+        const fb = document.getElementById('notePreviewFallback');
+        if (fb) fb.style.display = 'none';
+        const wrap = document.getElementById('notePreviewWrap');
+        if (wrap) wrap.style.display = 'none';
+        const area = document.getElementById('noteUploadArea');
+        if (area) area.style.display = '';
+        const fileInput = document.getElementById('studentNoteFile');
+        if (fileInput) fileInput.value = '';
+      }
+
+      async function handleNoteFilePicked(file) {
+        if (!file) return;
+        const nameOrType = String(file.type || '') + ' ' + String(file.name || '');
+        if (!/image\//i.test(String(file.type || '')) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(String(file.name || ''))) {
+          showToast('⚠️ 사진 파일만 올릴 수 있어요.');
+          return;
+        }
+        if (file.size > 40 * 1024 * 1024) {
+          showToast('⚠️ 사진 용량이 너무 커요. 다른 사진을 선택해 주세요.');
+          return;
+        }
+        try {
+          showToast('사진을 준비하고 있어요…');
+          const prepared = await prepareNoteImage(file);
+          if (noteDraft.previewUrl) { try { URL.revokeObjectURL(noteDraft.previewUrl); } catch (e) {} }
+          noteDraft = { blob: prepared.blob, ext: prepared.ext, previewUrl: prepared.previewUrl };
+          const img = document.getElementById('notePreviewImg');
+          const fb = document.getElementById('notePreviewFallback');
+          const wrap = document.getElementById('notePreviewWrap');
+          const area = document.getElementById('noteUploadArea');
+          if (img) {
+            img.onload = () => { img.style.display = 'block'; if (fb) fb.style.display = 'none'; };
+            img.onerror = () => { img.style.display = 'none'; if (fb) fb.style.display = 'block'; };
+            img.src = prepared.previewUrl;
+          }
+          if (wrap) wrap.style.display = 'flex';
+          if (area) area.style.display = 'none';
+          showToast('사진을 골랐어요. 분류·메모를 확인하고 [올리기]를 눌러 주세요.');
+        } catch (e) {
+          showToast('⚠️ 이 사진 형식은 올릴 수 없어요. JPG·PNG·WEBP·HEIC 사진을 선택해 주세요.');
+        }
+      }
+
+      async function uploadErrorNote() {
+        const student = getActiveStudent();
+        if (!student || state.mode !== 'student' || !state.unlockedStudentId) return;
+        if (noteUploading) return;
+        if (!noteDraft.blob) {
+          showToast('오답 사진을 먼저 선택해 주세요.');
+          return;
+        }
+        if (sync.mode !== 'supabase' || !sync.client) {
+          showToast('⚠️ 서버 연결이 준비된 뒤에 오답노트를 올릴 수 있어요.');
+          return;
+        }
+        noteUploading = true;
+        const btn = document.getElementById('btnNoteUpload');
+        if (btn) { btn.disabled = true; btn.textContent = '올리는 중…'; }
+        const c = sync.client;
+        let uploadedPath = '';
+        try {
+          const noteId = newId('en');
+          const path = student.id + '/' + noteId + '.' + noteDraft.ext;
+          const contentType = noteDraft.blob.type || ('image/' + (noteDraft.ext === 'jpg' ? 'jpeg' : noteDraft.ext));
+          const up = await c.storage.from(ERROR_NOTE_BUCKET).upload(path, noteDraft.blob, {
+            contentType: contentType,
+            upsert: false,
+            cacheControl: '31536000'
+          });
+          if (up.error) throw up.error;
+          uploadedPath = path;
+          const pub = c.storage.from(ERROR_NOTE_BUCKET).getPublicUrl(path);
+          const imageUrl = pub && pub.data ? pub.data.publicUrl : '';
+          if (!imageUrl) throw new Error('public_url_failed');
+          const memoEl = document.getElementById('noteMemoInput');
+          const memo = memoEl ? memoEl.value.trim() : '';
+          const row = {
+            id: noteId,
+            student_id: student.id,
+            category: ERROR_NOTE_CATS.indexOf(state.noteCat) > -1 ? state.noteCat : '독서',
+            memo: memo,
+            image_url: imageUrl,
+            storage_path: path,
+            created_at: new Date().toISOString()
+          };
+          const ins = await c.from('error_notes').insert(row);
+          if (ins.error) throw ins.error;
+          state.errorNotes = state.errorNotes.filter((n) => n.id !== noteId).concat([row]);
+          resetNoteDraft();
+          if (memoEl) memoEl.value = '';
+          state.noteCat = '독서';
+          render();
+          showToast('오답노트를 올렸어요. 선생님 피드백을 기다려 주세요.');
+        } catch (e) {
+          if (uploadedPath) {
+            try { await c.storage.from(ERROR_NOTE_BUCKET).remove([uploadedPath]); } catch (e2) {}
+          }
+          showToast('⚠️ 오답노트 업로드 실패: ' + (e && e.message ? e.message : String(e)));
+          scheduleReloadFromDb();
+        } finally {
+          noteUploading = false;
+          const b = document.getElementById('btnNoteUpload');
+          if (b) { b.disabled = false; b.textContent = '올리기'; }
+        }
+      }
+
+      function fmtNoteTime(value) {
+        if (!value) return '';
+        const d = new Date(value);
+        if (isNaN(d.getTime())) return '';
+        const k = new Date(d.getTime() + 9 * 3600 * 1000);
+        const mm = String(k.getUTCMonth() + 1);
+        const dd = String(k.getUTCDate()).padStart(2, '0');
+        const hh = String(k.getUTCHours()).padStart(2, '0');
+        const mi = String(k.getUTCMinutes()).padStart(2, '0');
+        return mm + '/' + dd + ' ' + hh + ':' + mi;
+      }
+
+      function noteCommentsFor(noteId) {
+        return state.errorNoteComments
+          .filter((c) => c.note_id === noteId)
+          .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+      }
+
+      function noteHasTeacherFeedback(noteId) {
+        return state.errorNoteComments.some((c) => c.note_id === noteId && c.by_role === 'teacher');
+      }
+
+      function notesForStudent(studentId) {
+        return state.errorNotes
+          .filter((n) => n.student_id === studentId)
+          .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      }
+
+      function getTeacherFilteredNotes() {
+        let notes = state.errorNotes.slice();
+        if (state.noteScopeFilter === 'selected' && state.activeStudentId) {
+          notes = notes.filter((n) => n.student_id === state.activeStudentId);
+        }
+        if (state.noteStatusFilter === 'pending') {
+          notes = notes.filter((n) => !noteHasTeacherFeedback(n.id));
+        }
+        notes.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        return notes;
+      }
+
+      function renderNoteCatRow() {
+        const row = document.getElementById('noteCatRow');
+        if (!row) return;
+        row.innerHTML = '';
+        ERROR_NOTE_CATS.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-pill' + (state.noteCat === cat ? ' active' : '');
+          btn.textContent = cat;
+          btn.addEventListener('click', () => { state.noteCat = cat; renderNoteCatRow(); });
+          row.appendChild(btn);
+        });
+      }
+
+      function openNoteLightbox(url) {
+        const box = document.getElementById('noteLightbox');
+        const img = document.getElementById('noteLightboxImg');
+        if (!box || !img || !url) return;
+        img.src = url;
+        box.style.display = 'flex';
+      }
+
+      function closeNoteLightbox() {
+        const box = document.getElementById('noteLightbox');
+        const img = document.getElementById('noteLightboxImg');
+        if (box) box.style.display = 'none';
+        if (img) img.removeAttribute('src');
+      }
+
+      function buildNoteCommentEl(comment, opts) {
+        const isTeacherComment = comment.by_role === 'teacher';
+        const el = document.createElement('div');
+        el.className = 'note-comment ' + (isTeacherComment ? 'teacher' : 'student');
+        const head = document.createElement('div');
+        head.className = 'note-comment-head';
+        const who = document.createElement('span');
+        who.className = 'note-comment-author';
+        who.textContent = isTeacherComment ? (comment.author || TEACHER_NAME) : (comment.author || '학생');
+        const side = document.createElement('span');
+        side.className = 'note-comment-side';
+        const time = document.createElement('span');
+        time.className = 'note-comment-time';
+        time.textContent = fmtNoteTime(comment.created_at);
+        side.appendChild(time);
+        const canDelete = opts.mode === 'teacher' ? isTeacherComment : !isTeacherComment;
+        if (canDelete) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'note-comment-del';
+          del.textContent = '삭제';
+          del.addEventListener('click', () => { deleteNoteComment(comment); });
+          side.appendChild(del);
+        }
+        head.appendChild(who);
+        head.appendChild(side);
+        const body = document.createElement('div');
+        body.className = 'note-comment-body';
+        body.textContent = comment.body || '';
+        el.appendChild(head);
+        el.appendChild(body);
+        return el;
+      }
+
+      function buildNoteCard(note, opts) {
+        const isTeacher = opts.mode === 'teacher';
+        const card = document.createElement('article');
+        card.className = 'note-card';
+        card.dataset.noteId = note.id;
+
+        const head = document.createElement('div');
+        head.className = 'note-head';
+        const headLeft = document.createElement('div');
+        headLeft.className = 'note-head-left';
+        if (isTeacher) {
+          const st = findStudent(note.student_id);
+          const nameEl = document.createElement('span');
+          nameEl.className = 'note-student';
+          nameEl.textContent = st ? (st.name + ' (' + (st.grade || '학년 미정') + ')') : '알 수 없는 학생';
+          headLeft.appendChild(nameEl);
+        }
+        const catEl = document.createElement('span');
+        catEl.className = 'tag';
+        catEl.textContent = note.category || '기타';
+        headLeft.appendChild(catEl);
+        const timeEl = document.createElement('span');
+        timeEl.className = 'note-time';
+        timeEl.textContent = fmtNoteTime(note.created_at);
+        headLeft.appendChild(timeEl);
+
+        const headRight = document.createElement('div');
+        headRight.className = 'note-head-right';
+        const hasFeedback = noteHasTeacherFeedback(note.id);
+        const badge = document.createElement('span');
+        badge.className = 'note-badge ' + (hasFeedback ? 'done' : 'pending');
+        badge.textContent = hasFeedback ? '피드백 완료' : '피드백 대기';
+        headRight.appendChild(badge);
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'vocab-mini-btn danger';
+        delBtn.textContent = '삭제';
+        delBtn.setAttribute('aria-label', '오답노트 삭제');
+        delBtn.addEventListener('click', () => { deleteErrorNote(note); });
+        headRight.appendChild(delBtn);
+        head.appendChild(headLeft);
+        head.appendChild(headRight);
+        card.appendChild(head);
+
+        if (note.memo && note.memo.trim()) {
+          const memo = document.createElement('div');
+          memo.className = 'note-memo';
+          memo.textContent = note.memo;
+          card.appendChild(memo);
+        }
+
+        const thumbBtn = document.createElement('button');
+        thumbBtn.type = 'button';
+        thumbBtn.className = 'note-thumb-btn';
+        thumbBtn.setAttribute('aria-label', '오답 사진 크게 보기');
+        const img = document.createElement('img');
+        img.className = 'note-thumb';
+        img.loading = 'lazy';
+        img.src = note.image_url;
+        img.alt = '오답노트 사진';
+        thumbBtn.appendChild(img);
+        thumbBtn.addEventListener('click', () => { openNoteLightbox(note.image_url); });
+        card.appendChild(thumbBtn);
+
+        const commentsWrap = document.createElement('div');
+        commentsWrap.className = 'note-comments';
+        const comments = noteCommentsFor(note.id);
+        if (!comments.length) {
+          const empty = document.createElement('div');
+          empty.className = 'note-comment-empty';
+          empty.textContent = isTeacher
+            ? '아직 댓글이 없어요. 아래에 피드백을 남겨 주세요.'
+            : '아직 선생님 피드백이 없어요. 궁금한 점은 아래에 댓글로 남겨 보세요.';
+          commentsWrap.appendChild(empty);
+        } else {
+          comments.forEach((c) => commentsWrap.appendChild(buildNoteCommentEl(c, opts)));
+        }
+
+        const form = document.createElement('form');
+        form.className = 'note-comment-form';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'text-input';
+        input.id = 'noteCommentInput_' + note.id;
+        input.maxLength = 200;
+        input.autocomplete = 'off';
+        input.placeholder = isTeacher ? '이 오답노트에 피드백 입력 (등록 시 학생에게 알림)' : '추가 질문 댓글 입력';
+        input.value = noteDrafts[note.id] || '';
+        input.addEventListener('input', () => { noteDrafts[note.id] = input.value; });
+        const submit = document.createElement('button');
+        submit.type = 'submit';
+        submit.className = 'primary-btn' + (isTeacher ? ' teacher-btn' : '');
+        submit.textContent = isTeacher ? '피드백 등록' : '댓글 등록';
+        form.appendChild(input);
+        form.appendChild(submit);
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          addNoteComment(note, isTeacher ? 'teacher' : 'student', input);
+        });
+        commentsWrap.appendChild(form);
+        card.appendChild(commentsWrap);
+        return card;
+      }
+
+      async function deleteErrorNote(note) {
+        if (!note) return;
+        const okConfirm = window.confirm('이 오답노트를 삭제할까요?\n사진과 댓글이 함께 삭제되며 되돌릴 수 없어요.');
+        if (!okConfirm) return;
+        const backupNotes = state.errorNotes.slice();
+        const backupComments = state.errorNoteComments.slice();
+        state.errorNotes = state.errorNotes.filter((n) => n.id !== note.id);
+        state.errorNoteComments = state.errorNoteComments.filter((c) => c.note_id !== note.id);
+        delete noteDrafts[note.id];
+        render();
+        if (sync.mode !== 'supabase' || !sync.client) return;
+        const c = sync.client;
+        const deleted = await runDbWrite('오답노트 삭제', (cl) => cl.from('error_notes').delete().eq('id', note.id));
+        if (!deleted) {
+          state.errorNotes = backupNotes;
+          state.errorNoteComments = backupComments;
+          render();
+          return;
+        }
+        if (note.storage_path) {
+          try {
+            const rm = await c.storage.from(ERROR_NOTE_BUCKET).remove([note.storage_path]);
+            if (rm && rm.error) console.warn('error-note storage remove failed', rm.error);
+          } catch (e) {}
+        }
+        showToast('오답노트를 삭제했어요.');
+        scheduleReloadFromDb();
+      }
+
+      async function addNoteComment(note, byRole, inputEl) {
+        if (!note) return;
+        const raw = inputEl ? inputEl.value : (noteDrafts[note.id] || '');
+        const text = String(raw || '').trim();
+        if (!text) {
+          showToast(byRole === 'teacher' ? '피드백 내용을 입력해 주세요.' : '댓글 내용을 입력해 주세요.');
+          if (inputEl) inputEl.focus();
+          return;
+        }
+        const st = findStudent(note.student_id);
+        const author = byRole === 'teacher' ? TEACHER_NAME : (st ? st.name : '학생');
+        const row = {
+          id: newId('ec'),
+          note_id: note.id,
+          student_id: note.student_id,
+          author: author,
+          by_role: byRole,
+          body: text,
+          created_at: new Date().toISOString()
+        };
+        delete noteDrafts[note.id];
+        state.errorNoteComments.push(row);
+        render();
+        if (sync.mode !== 'supabase' || !sync.client) return;
+        const inserted = await runDbWrite(byRole === 'teacher' ? '피드백 등록' : '댓글 등록', (c) => c.from('error_note_comments').insert({
+          id: row.id,
+          note_id: row.note_id,
+          student_id: row.student_id,
+          author: row.author,
+          by_role: row.by_role,
+          body: row.body,
+          created_at: row.created_at
+        }));
+        if (!inserted) {
+          state.errorNoteComments = state.errorNoteComments.filter((c) => c.id !== row.id);
+          render();
+          return;
+        }
+        showToast(byRole === 'teacher' ? '피드백을 등록했어요. 학생에게 알림이 발송돼요.' : '댓글을 등록했어요.');
+      }
+
+      async function deleteNoteComment(comment) {
+        if (!comment) return;
+        const okConfirm = window.confirm('이 댓글을 삭제할까요?');
+        if (!okConfirm) return;
+        const backup = state.errorNoteComments.slice();
+        state.errorNoteComments = state.errorNoteComments.filter((c) => c.id !== comment.id);
+        render();
+        if (sync.mode !== 'supabase' || !sync.client) return;
+        const deleted = await runDbWrite('댓글 삭제', (c) => c.from('error_note_comments').delete().eq('id', comment.id));
+        if (!deleted) {
+          state.errorNoteComments = backup;
+          render();
+          return;
+        }
+        showToast('댓글을 삭제했어요.');
+        scheduleReloadFromDb();
+      }
+
+      function renderStudentErrorNotes(student) {
+        renderNoteCatRow();
+        const countEl = document.getElementById('studentNoteCount');
+        const list = document.getElementById('studentNoteList');
+        if (!list) return;
+        const notes = notesForStudent(student.id);
+        if (countEl) {
+          const pending = notes.filter((n) => !noteHasTeacherFeedback(n.id)).length;
+          countEl.textContent = notes.length ? (notes.length + '개 · 피드백 대기 ' + pending + '개') : '';
+        }
+        list.innerHTML = '';
+        if (!notes.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = '아직 올린 오답노트가 없어요. 위에서 오답 사진을 찍어 올려 보세요.';
+          list.appendChild(empty);
+          return;
+        }
+        notes.forEach((n) => list.appendChild(buildNoteCard(n, { mode: 'student' })));
+      }
+
+      function renderTeacherErrorNotes() {
+        document.querySelectorAll('#noteStatusFilter .cat-pill').forEach((b) => {
+          b.className = 'cat-pill' + (b.dataset.filter === state.noteStatusFilter ? ' active' : '');
+        });
+        document.querySelectorAll('#noteScopeFilter .cat-pill').forEach((b) => {
+          b.className = 'cat-pill' + (b.dataset.filter === state.noteScopeFilter ? ' active' : '');
+        });
+        const notes = getTeacherFilteredNotes();
+        const pendingTotal = state.errorNotes.filter((n) => !noteHasTeacherFeedback(n.id)).length;
+        const countEl = document.getElementById('teacherNoteCount');
+        if (countEl) countEl.textContent = '전체 ' + state.errorNotes.length + '개 · 피드백 대기 ' + pendingTotal + '개';
+        const scopeLabel = document.getElementById('teacherNoteScopeLabel');
+        const active = state.activeStudentId ? findStudent(state.activeStudentId) : null;
+        if (scopeLabel) {
+          scopeLabel.textContent = state.noteScopeFilter === 'selected'
+            ? ('선택한 학생: ' + (active ? active.name + ' (' + (active.grade || '학년 미정') + ')' : '없음') + ' · ' + notes.length + '개 표시')
+            : ('전체 학생 · ' + (state.noteStatusFilter === 'pending' ? '피드백 대기만' : '모든 오답노트') + ' ' + notes.length + '개 표시');
+        }
+        const list = document.getElementById('teacherNoteList');
+        if (!list) return;
+        list.innerHTML = '';
+        if (!notes.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = state.noteStatusFilter === 'pending'
+            ? '피드백을 기다리는 오답노트가 없어요. 👍'
+            : '아직 올라온 오답노트가 없어요.';
+          list.appendChild(empty);
+          return;
+        }
+        notes.forEach((n) => list.appendChild(buildNoteCard(n, { mode: 'teacher' })));
+      }
+
       function renderStudentView() {
         const strip = document.getElementById('studentSelectorStrip');
         const emptyBox = document.getElementById('studentEmptyBox');
@@ -3832,6 +4798,7 @@
         const sessionName = document.getElementById('studentSessionName');
         const plannerPane = document.getElementById('studentPlannerPane');
         const vocabPane = document.getElementById('studentVocabPane');
+        const errorPane = document.getElementById('studentErrorPane');
 
         // 학생 화면에서는 다른 학생의 이름 버튼을 절대 보여 주지 않습니다.
         strip.innerHTML = '';
@@ -3843,6 +4810,7 @@
           emptyBox.style.display = 'block';
           plannerPane.style.display = 'none';
           vocabPane.style.display = 'none';
+          if (errorPane) errorPane.style.display = 'none';
           push.studentId = null;
           push.syncingFor = null;
           updatePushUi();
@@ -3859,6 +4827,7 @@
           if (sessionBar) sessionBar.style.display = 'none';
           plannerPane.style.display = 'none';
           vocabPane.style.display = 'none';
+          if (errorPane) errorPane.style.display = 'none';
           push.studentId = null;
           push.syncingFor = null;
           push.panelOpen = false;
@@ -3879,10 +4848,12 @@
           if (gate) gate.style.display = 'block';
           plannerPane.style.display = 'none';
           vocabPane.style.display = 'none';
+          if (errorPane) errorPane.style.display = 'none';
           return;
         }
         plannerPane.style.display = state.tab === 'planner' ? 'block' : 'none';
         vocabPane.style.display = state.tab === 'vocab' ? 'block' : 'none';
+        if (errorPane) errorPane.style.display = state.tab === 'error' ? 'block' : 'none';
 
         // 피드백 알림 카드: 잠금 해제된 학생 기준으로 상태 동기화
         if (push.studentId !== unlocked.id) {
@@ -3903,6 +4874,11 @@
 
         if (state.tab === 'vocab') {
           renderStudentVocab(student);
+          return;
+        }
+
+        if (state.tab === 'error') {
+          renderStudentErrorNotes(student);
           return;
         }
 
@@ -3975,6 +4951,8 @@
           emptyBox.style.display = 'block';
           document.getElementById('teacherPlannerPane').style.display = 'none';
           document.getElementById('teacherVocabPane').style.display = 'none';
+          const errPaneEmpty = document.getElementById('teacherErrorPane');
+          if (errPaneEmpty) errPaneEmpty.style.display = 'none';
           document.getElementById('teacherSummaryCount').textContent = '';
           return;
         }
@@ -3983,9 +4961,27 @@
         document.getElementById('teacherSummaryCount').textContent = state.students.length + '명 ' + (sync.mode === 'supabase' ? '실시간 연동' : '이 브라우저에 저장');
 
         state.students.forEach((s) => {
-          const rate = state.tab === 'planner' ? calcRate(s.tasks, 'done') : calcRate(s.vocab || [], 'mastered');
-          const done = state.tab === 'planner' ? s.tasks.filter((t) => t.done).length : (s.vocab || []).filter((v) => v.mastered).length;
-          const total = state.tab === 'planner' ? s.tasks.length : (s.vocab || []).length;
+          let rate;
+          let done;
+          let total;
+          let countLabel;
+          if (state.tab === 'planner') {
+            rate = calcRate(s.tasks, 'done');
+            done = s.tasks.filter((t) => t.done).length;
+            total = s.tasks.length;
+            countLabel = '주간 ';
+          } else if (state.tab === 'vocab') {
+            rate = calcRate(s.vocab || [], 'mastered');
+            done = (s.vocab || []).filter((v) => v.mastered).length;
+            total = (s.vocab || []).length;
+            countLabel = '어휘 ';
+          } else {
+            const myNotes = state.errorNotes.filter((n) => n.student_id === s.id);
+            total = myNotes.length;
+            done = myNotes.filter((n) => noteHasTeacherFeedback(n.id)).length;
+            rate = total ? Math.round((done / total) * 100) : 0;
+            countLabel = '오답 ';
+          }
 
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -4004,7 +5000,7 @@
           const sub = document.createElement('div');
           sub.className = 'roster-sub';
           const countSpan = document.createElement('span');
-          countSpan.textContent = (state.tab === 'planner' ? '주간 ' : '어휘 ') + done + ' / ' + total;
+          countSpan.textContent = countLabel + done + ' / ' + total;
           const codeSpan = document.createElement('span');
           codeSpan.className = 'code-badge';
           codeSpan.textContent = '번호 ' + (normalizeCode(s.code) || '—');
@@ -4033,6 +5029,12 @@
         if (!student) return;
         document.getElementById('teacherPlannerPane').style.display = state.tab === 'planner' ? 'block' : 'none';
         document.getElementById('teacherVocabPane').style.display = state.tab === 'vocab' ? 'block' : 'none';
+        document.getElementById('teacherErrorPane').style.display = state.tab === 'error' ? 'block' : 'none';
+
+        if (state.tab === 'error') {
+          renderTeacherErrorNotes();
+          return;
+        }
 
         if (state.tab === 'vocab') {
           const vocab = student.vocab || [];
@@ -4114,6 +5116,7 @@
         const btnT = document.getElementById('btnTeacherMode');
         const tabP = document.getElementById('tabPlanner');
         const tabV = document.getElementById('tabVocab');
+        const tabE = document.getElementById('tabError');
 
         const isTeacher = state.mode === 'teacher';
         if (isTeacher && !isTeacherUnlocked()) {
@@ -4125,6 +5128,7 @@
         resolveStudentAuth();
         tabP.className = 'subnav-btn' + (state.tab === 'planner' ? (isTeacher ? ' teacher-active' : ' active') : '');
         tabV.className = 'subnav-btn' + (state.tab === 'vocab' ? (isTeacher ? ' teacher-active' : ' active') : '');
+        if (tabE) tabE.className = 'subnav-btn' + (state.tab === 'error' ? (isTeacher ? ' teacher-active' : ' active') : '');
         const subnav = document.querySelector('.subnav');
         if (subnav) {
           const showTabs = isTeacher || !!state.unlockedStudentId;
@@ -4322,6 +5326,60 @@
       });
       document.getElementById('tabPlanner').addEventListener('click', () => { state.tab = 'planner'; render(); });
       document.getElementById('tabVocab').addEventListener('click', () => { state.tab = 'vocab'; render(); });
+      document.getElementById('tabError').addEventListener('click', () => { state.tab = 'error'; render(); });
+
+      // ── 오답노트 업로드 UI ──────────────────────────────────────
+      const noteFileInput = document.getElementById('studentNoteFile');
+      const noteUploadArea = document.getElementById('noteUploadArea');
+      if (noteUploadArea && noteFileInput) {
+        noteUploadArea.addEventListener('click', () => { noteFileInput.click(); });
+        noteUploadArea.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            noteFileInput.click();
+          }
+        });
+        noteFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleNoteFilePicked(file);
+        });
+      }
+      const btnNotePreviewRemove = document.getElementById('btnNotePreviewRemove');
+      if (btnNotePreviewRemove) {
+        btnNotePreviewRemove.addEventListener('click', () => { resetNoteDraft(); });
+      }
+      const studentNoteForm = document.getElementById('studentNoteForm');
+      if (studentNoteForm) {
+        studentNoteForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          uploadErrorNote();
+        });
+      }
+
+      // ── 오답 사진 확대 보기 ──────────────────────────────────────
+      const btnNoteLightboxClose = document.getElementById('btnNoteLightboxClose');
+      if (btnNoteLightboxClose) {
+        btnNoteLightboxClose.addEventListener('click', () => { closeNoteLightbox(); });
+      }
+      const noteLightbox = document.getElementById('noteLightbox');
+      if (noteLightbox) {
+        noteLightbox.addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) closeNoteLightbox();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const box = document.getElementById('noteLightbox');
+        if (box && box.style.display === 'flex') closeNoteLightbox();
+      });
+
+      // ── 선생님 오답노트 필터 ────────────────────────────────────
+      document.querySelectorAll('#noteStatusFilter .cat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => { state.noteStatusFilter = btn.dataset.filter || 'all'; render(); });
+      });
+      document.querySelectorAll('#noteScopeFilter .cat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => { state.noteScopeFilter = btn.dataset.filter || 'all'; render(); });
+      });
 
       document.getElementById('btnStudentWeekAll').addEventListener('click', () => { state.showAllWeek = !state.showAllWeek; render(); });
       document.getElementById('btnTeacherWeekAll').addEventListener('click', () => { state.showAllWeek = !state.showAllWeek; render(); });

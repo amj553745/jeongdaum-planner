@@ -1,6 +1,8 @@
 // 정다움 국어 학습 플래너 · 선생님 피드백 웹 푸시 발송 Edge Function
 //
 // 호출 경로: teacher_comments INSERT 트리거(public.jd_notify_teacher_comment)
+//            또는 error_note_comments INSERT 트리거(public.jd_notify_error_note_comment,
+//            payload.kind = 'error_note')
 //            → POST /functions/v1/send-feedback-push  (헤더 x-push-secret)
 //
 // 필요한 시크릿(Project Settings → Edge Functions → Secrets)
@@ -12,6 +14,7 @@ import webpush from "npm:web-push@3.6.7";
 
 const APP_URL = "https://amj553745.github.io/jeongdaum-planner/";
 const DEFAULT_TITLE = "안민정 선생님 피드백";
+const ERROR_NOTE_TITLE_SUFFIX = " 오답노트 피드백";
 const MAX_BODY_LEN = 120;
 
 function resolveSecretKey(): string {
@@ -47,9 +50,11 @@ type PushSubscriptionRow = {
 
 type WebhookPayload = {
   comment_id?: string;
+  note_id?: string;
   student_id?: string;
   author?: string;
   body?: string;
+  kind?: string;
 };
 
 function json(status: number, body: Record<string, unknown>): Response {
@@ -77,6 +82,12 @@ function feedbackTitle(author: string): string {
   const name = (author || "").trim() || "안민정 선생님";
   if (name.endsWith("선생님")) return name + " 피드백";
   return name + " 선생님 피드백";
+}
+
+function errorNoteFeedbackTitle(author: string): string {
+  const name = (author || "").trim() || "안민정 선생님";
+  if (name.endsWith("선생님")) return name + ERROR_NOTE_TITLE_SUFFIX;
+  return name + " 선생님" + ERROR_NOTE_TITLE_SUFFIX;
 }
 
 function restHeaders(): Record<string, string> {
@@ -154,12 +165,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json(200, { ok: true, sent: 0, removed: 0, failed: 0, total: 0 });
   }
 
+  // 오답노트 댓글(kind = 'error_note')은 제목·태그를 구분하고, 기존 teacher_comments 알림은 그대로 유지합니다.
+  const isErrorNote = String(payload.kind ?? "") === "error_note";
   const notification = {
-    title: feedbackTitle(String(payload.author ?? "")),
+    title: isErrorNote
+      ? errorNoteFeedbackTitle(String(payload.author ?? ""))
+      : feedbackTitle(String(payload.author ?? "")),
     body: summarizeComment(bodyText),
     url: APP_URL,
-    tag: "jd-feedback-" + studentId,
+    tag: (isErrorNote ? "jd-error-note-" : "jd-feedback-") + studentId,
     comment_id: String(payload.comment_id ?? ""),
+    ...(isErrorNote ? { note_id: String(payload.note_id ?? "") } : {}),
   };
   const notificationText = JSON.stringify(notification);
 
