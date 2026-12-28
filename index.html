@@ -407,16 +407,100 @@
     /* 주간 스트립 */
     .week-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
     }
 
+    .week-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .week-nav-btn {
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .week-nav-btn:active {
+      background: var(--accent-soft);
+      transform: scale(0.95);
+    }
+
     .week-title {
       font-family: 'Hahmlet', serif;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 700;
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: center;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+
+    .week-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .week-actions .view-all-btn,
+    .week-today-btn {
+      min-height: 44px;
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .week-today-btn {
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .week-today-btn:active {
+      background: var(--accent-soft);
+    }
+
+    .teacher-mode-bar .week-today-btn {
+      border-color: var(--teacher);
+      color: var(--teacher);
+    }
+
+    .teacher-detail-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin: -4px 0 8px;
+      padding: 0 2px;
     }
 
     .view-all-btn {
@@ -2160,8 +2244,15 @@
       <div id="studentPlannerPane">
         <section class="card">
           <div class="week-header">
-            <span class="week-title">12월 3주차 (12/14 ~ 12/20)</span>
-            <button id="btnStudentWeekAll" class="view-all-btn" type="button">이번 주 전체 보기</button>
+            <div class="week-nav">
+              <button id="btnStudentPrevWeek" class="week-nav-btn" type="button" aria-label="이전 주">‹</button>
+              <span class="week-title" id="studentWeekTitle">이번 주</span>
+              <button id="btnStudentNextWeek" class="week-nav-btn" type="button" aria-label="다음 주">›</button>
+            </div>
+            <div class="week-actions">
+              <button id="btnStudentToday" class="week-today-btn" type="button" style="display: none;">오늘</button>
+              <button id="btnStudentWeekAll" class="view-all-btn" type="button">주간 전체 보기</button>
+            </div>
           </div>
           <div id="studentWeekGrid" class="week-grid"></div>
         </section>
@@ -2405,9 +2496,17 @@
           <div id="teacherPlannerPane">
             <section class="card teacher-mode-bar">
               <div class="week-header">
-                <span class="week-title" id="teacherDetailTitle">김서연 주간 현황</span>
-                <button id="btnTeacherWeekAll" class="view-all-btn" type="button">이번 주 전체 보기</button>
+                <div class="week-nav">
+                  <button id="btnTeacherPrevWeek" class="week-nav-btn" type="button" aria-label="이전 주">‹</button>
+                  <span class="week-title" id="teacherWeekTitle">이번 주</span>
+                  <button id="btnTeacherNextWeek" class="week-nav-btn" type="button" aria-label="다음 주">›</button>
+                </div>
+                <div class="week-actions">
+                  <button id="btnTeacherToday" class="week-today-btn" type="button" style="display: none;">오늘</button>
+                  <button id="btnTeacherWeekAll" class="view-all-btn" type="button">주간 전체 보기</button>
+                </div>
               </div>
+              <div class="teacher-detail-name" id="teacherDetailTitle">김서연 주간 현황</div>
               <div id="teacherWeekGrid" class="week-grid"></div>
             </section>
 
@@ -2552,15 +2651,64 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function () {
-      const DAYS = [
-        { key: '2026-12-14', label: '월', dateNum: '14' },
-        { key: '2026-12-15', label: '화', dateNum: '15' },
-        { key: '2026-12-16', label: '수', dateNum: '16', isToday: true },
-        { key: '2026-12-17', label: '목', dateNum: '17' },
-        { key: '2026-12-18', label: '금', dateNum: '18' },
-        { key: '2026-12-19', label: '토', dateNum: '19' },
-        { key: '2026-12-20', label: '일', dateNum: '20' }
-      ];
+      // ── 주간 날짜: 한국 시간(Asia/Seoul) 기준 '오늘'과 이번 주(월~일)를 자동 계산 ──
+      const WEEK_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
+      function weekPad2(n) { return String(n).padStart(2, '0'); }
+      function kstTodayKey() {
+        const k = new Date(Date.now() + 9 * 3600 * 1000);
+        return k.getUTCFullYear() + '-' + weekPad2(k.getUTCMonth() + 1) + '-' + weekPad2(k.getUTCDate());
+      }
+      function dateFromDayKey(key) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+        if (!m) return null;
+        return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+      }
+      function dayKeyFromDate(d) {
+        return d.getUTCFullYear() + '-' + weekPad2(d.getUTCMonth() + 1) + '-' + weekPad2(d.getUTCDate());
+      }
+      function mondayKeyOf(key) {
+        const d = dateFromDayKey(key) || dateFromDayKey(kstTodayKey());
+        const dow = d.getUTCDay();
+        const diff = dow === 0 ? -6 : 1 - dow;
+        return dayKeyFromDate(new Date(d.getTime() + diff * 86400000));
+      }
+      function addDaysToKey(key, n) {
+        const d = dateFromDayKey(key);
+        return dayKeyFromDate(new Date(d.getTime() + n * 86400000));
+      }
+      function buildWeekDays(weekStartKey) {
+        const start = dateFromDayKey(weekStartKey);
+        const today = kstTodayKey();
+        const days = [];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(start.getTime() + i * 86400000);
+          const key = dayKeyFromDate(d);
+          const month = d.getUTCMonth() + 1;
+          const date = d.getUTCDate();
+          days.push({
+            key: key,
+            label: WEEK_LABELS[i],
+            month: month,
+            dateNum: weekPad2(date),
+            shortDate: month + '/' + date,
+            isToday: key === today
+          });
+        }
+        return days;
+      }
+      function weekTitleOf(weekStartKey) {
+        const start = dateFromDayKey(weekStartKey);
+        const thu = new Date(start.getTime() + 3 * 86400000);
+        const days = buildWeekDays(weekStartKey);
+        const weekOfMonth = Math.floor((thu.getUTCDate() - 1) / 7) + 1;
+        return (thu.getUTCMonth() + 1) + '월 ' + weekOfMonth + '주차 (' + days[0].shortDate + ' ~ ' + days[6].shortDate + ')';
+      }
+      function weekRangeOf(weekStartKey) {
+        const days = buildWeekDays(weekStartKey);
+        return days[0].shortDate + ' ~ ' + days[6].shortDate;
+      }
+
+      let DAYS = buildWeekDays(mondayKeyOf(kstTodayKey()));
 
       const CATEGORIES = ['인강', '독서', '문학', '언매·문법', '어휘', '모의고사'];
       const QUICK_PRESETS = [
@@ -2700,7 +2848,8 @@
         unlockedStudentId: null,
         tab: 'planner',
         activeStudentId: 's1',
-        selectedDay: '2026-12-16',
+        selectedDay: kstTodayKey(),
+        weekStart: mondayKeyOf(kstTodayKey()),
         showAllWeek: true,
         studentCat: '인강',
         teacherCat: '인강',
@@ -4041,7 +4190,34 @@
       }
 
       function getDayInfo(dayKey) {
-        return DAYS.find((d) => d.key === dayKey) || DAYS[2];
+        return DAYS.find((d) => d.key === dayKey) || DAYS.find((d) => d.isToday) || DAYS[0];
+      }
+
+      function tasksInViewedWeek(student) {
+        const keys = DAYS.map((d) => d.key);
+        return (student.tasks || []).filter((t) => keys.indexOf(t.day) !== -1);
+      }
+
+      function setViewedWeek(weekStartKey) {
+        state.weekStart = weekStartKey;
+        DAYS = buildWeekDays(weekStartKey);
+        const today = kstTodayKey();
+        state.selectedDay = DAYS.some((d) => d.key === today) ? today : DAYS[0].key;
+        state.editingTaskId = null;
+        render();
+      }
+
+      function shiftViewedWeek(delta) {
+        setViewedWeek(addDaysToKey(state.weekStart, delta * 7));
+      }
+
+      function goToToday() {
+        const today = kstTodayKey();
+        state.weekStart = mondayKeyOf(today);
+        DAYS = buildWeekDays(state.weekStart);
+        state.selectedDay = today;
+        state.editingTaskId = null;
+        render();
       }
 
       function renderWeekGrid(containerId, student, isTeacher) {
@@ -4228,7 +4404,7 @@
           header.className = 'day-section-header';
 
           const left = document.createElement('span');
-          left.textContent = '12/' + d.dateNum + ' (' + d.label + ')';
+          left.textContent = d.shortDate + ' (' + d.label + ')';
           if (d.isToday) {
             const badge = document.createElement('span');
             badge.className = 'today-badge';
@@ -5518,18 +5694,24 @@
 
         const weekBtn = document.getElementById('btnStudentWeekAll');
         weekBtn.className = 'view-all-btn' + (state.showAllWeek ? ' active' : '');
+        const todayKey = kstTodayKey();
+        const isThisWeek = state.weekStart === mondayKeyOf(todayKey);
+        document.getElementById('studentWeekTitle').textContent = weekTitleOf(state.weekStart);
+        document.getElementById('btnStudentToday').style.display = (isThisWeek && (state.showAllWeek || state.selectedDay === todayKey)) ? 'none' : 'inline-flex';
 
-        const activeTasks = state.showAllWeek ? student.tasks : student.tasks.filter((t) => t.day === state.selectedDay);
+        const weekTaskList = tasksInViewedWeek(student);
+        const activeTasks = state.showAllWeek ? weekTaskList : weekTaskList.filter((t) => t.day === state.selectedDay);
         const doneCount = activeTasks.filter((t) => t.done).length;
         const rate = calcRate(activeTasks, 'done');
         const dayInfo = getDayInfo(state.selectedDay);
+        const weekRange = weekRangeOf(state.weekStart);
 
-        document.getElementById('studentScopeLabel').textContent = state.showAllWeek ? '이번 주 전체 (12/14 ~ 12/20)' : ('12/' + dayInfo.dateNum + ' (' + dayInfo.label + ') 계획');
+        document.getElementById('studentScopeLabel').textContent = state.showAllWeek ? ((isThisWeek ? '이번 주 전체' : '주간 전체') + ' (' + weekRange + ')') : (dayInfo.shortDate + ' (' + dayInfo.label + ') 계획');
         document.getElementById('studentGreeting').textContent = student.name + ' 학생의 ' + (state.showAllWeek ? '주간 계획' : dayInfo.label + '요일 계획');
         document.getElementById('studentSubCount').textContent = '완료 ' + doneCount + ' / ' + activeTasks.length + '개';
         document.getElementById('studentRateText').textContent = rate + '%';
         document.getElementById('studentProgressFill').style.width = rate + '%';
-        document.getElementById('studentAddTitle').textContent = '12/' + dayInfo.dateNum + ' (' + dayInfo.label + ')에 계획 추가';
+        document.getElementById('studentAddTitle').textContent = dayInfo.shortDate + ' (' + dayInfo.label + ')에 계획 추가';
 
         const fbBox = document.getElementById('studentFeedbackBox');
         const fbText = document.getElementById('studentFeedbackText');
@@ -5743,11 +5925,16 @@
         renderWeekGrid('teacherWeekGrid', student, true);
         const weekBtn = document.getElementById('btnTeacherWeekAll');
         weekBtn.className = 'view-all-btn' + (state.showAllWeek ? ' teacher-active' : '');
+        const todayKey = kstTodayKey();
+        const isThisWeek = state.weekStart === mondayKeyOf(todayKey);
+        document.getElementById('teacherWeekTitle').textContent = weekTitleOf(state.weekStart);
+        document.getElementById('btnTeacherToday').style.display = (isThisWeek && (state.showAllWeek || state.selectedDay === todayKey)) ? 'none' : 'inline-flex';
 
         const dayInfo = getDayInfo(state.selectedDay);
+        const teacherWeekTasks = tasksInViewedWeek(student);
         document.getElementById('teacherDetailTitle').textContent = student.name + ' (' + student.grade + ') 주간 현황';
-        document.getElementById('teacherDetailRate').textContent = '주간 달성률 ' + calcRate(student.tasks, 'done') + '%';
-        document.getElementById('teacherAddTitle').textContent = '12/' + dayInfo.dateNum + ' (' + dayInfo.label + ')에 과제 직접 추가';
+        document.getElementById('teacherDetailRate').textContent = '주간 달성률 ' + calcRate(teacherWeekTasks, 'done') + '%';
+        document.getElementById('teacherAddTitle').textContent = dayInfo.shortDate + ' (' + dayInfo.label + ')에 과제 직접 추가';
         const fbInput = document.getElementById('teacherFeedbackInput');
         if (document.activeElement !== fbInput) fbInput.value = student.feedback || '';
 
@@ -6056,6 +6243,12 @@
 
       document.getElementById('btnStudentWeekAll').addEventListener('click', () => { state.showAllWeek = !state.showAllWeek; render(); });
       document.getElementById('btnTeacherWeekAll').addEventListener('click', () => { state.showAllWeek = !state.showAllWeek; render(); });
+      document.getElementById('btnStudentPrevWeek').addEventListener('click', () => { shiftViewedWeek(-1); });
+      document.getElementById('btnStudentNextWeek').addEventListener('click', () => { shiftViewedWeek(1); });
+      document.getElementById('btnTeacherPrevWeek').addEventListener('click', () => { shiftViewedWeek(-1); });
+      document.getElementById('btnTeacherNextWeek').addEventListener('click', () => { shiftViewedWeek(1); });
+      document.getElementById('btnStudentToday').addEventListener('click', () => { goToToday(); });
+      document.getElementById('btnTeacherToday').addEventListener('click', () => { goToToday(); });
       document.getElementById('btnToggleHideMeanings').addEventListener('click', () => { state.hideMeanings = !state.hideMeanings; render(); });
       document.getElementById('btnToggleVocabArchive').addEventListener('click', () => { state.vocabArchiveOpen = !state.vocabArchiveOpen; render(); });
       document.getElementById('btnResetDemo').addEventListener('click', resetAll);
@@ -6081,7 +6274,8 @@
         const to = Math.min(Math.max(startNum, endNum), from + 29);
         const student = getActiveStudent();
         if (!student) return;
-        const startDayIdx = DAYS.findIndex((d) => d.key === state.selectedDay);
+        const foundDayIdx = DAYS.findIndex((d) => d.key === state.selectedDay);
+        const startDayIdx = foundDayIdx >= 0 ? foundDayIdx : 0;
         const batchTasks = [];
         let batchOrder = nextTaskSortOrder(student);
 
