@@ -2143,6 +2143,161 @@
       font-weight: 700;
     }
 
+    /* ── 선생님 확인 스티커(도장) ─────────────────────────────── */
+    .teacher-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 10px 3px 8px;
+      border: 1.6px solid var(--stamp);
+      border-radius: 999px;
+      background: var(--stamp-soft);
+      color: var(--stamp);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      white-space: nowrap;
+      transform: rotate(-5deg);
+      transform-origin: center;
+      box-shadow: inset 0 0 0 1.6px var(--surface), inset 0 0 0 2.9px var(--stamp-soft);
+    }
+
+    .teacher-stamp .stamp-ic,
+    .stamp-toggle .stamp-ic {
+      font-size: 0.95em;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .stamp-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border: 1.4px dashed var(--stamp);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--stamp);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .stamp-toggle:hover {
+      background: var(--stamp-soft);
+    }
+
+    .stamp-toggle:active {
+      transform: scale(0.94);
+    }
+
+    .stamp-toggle.stamped {
+      border-style: solid;
+      border-width: 1.6px;
+      background: var(--stamp-soft);
+      transform: rotate(-5deg);
+      box-shadow: inset 0 0 0 1.6px var(--surface), inset 0 0 0 2.9px var(--stamp-soft);
+    }
+
+    .stamp-toggle:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .stamp-readonly {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .stamp-when {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .wakeup-media {
+      position: relative;
+      display: block;
+    }
+
+    .wakeup-stamp-overlay {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 2;
+      pointer-events: none;
+      font-size: 13.5px;
+      padding: 5px 13px 5px 10px;
+      border-width: 2px;
+      background: var(--surface);
+      transform: rotate(-7deg);
+      box-shadow: 0 4px 14px rgba(28, 32, 30, 0.22), inset 0 0 0 1.8px var(--surface), inset 0 0 0 3.2px var(--stamp-soft);
+    }
+
+    .note-lightbox-bar {
+      position: absolute;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: calc(100% - 24px);
+      padding: 8px 14px;
+      border-radius: 18px;
+      background: rgba(20, 23, 21, 0.8);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      cursor: default;
+      z-index: 201;
+      text-align: center;
+    }
+
+    .note-lightbox-bar .lightbox-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFD9C9;
+      white-space: nowrap;
+    }
+
+    .note-lightbox-bar .teacher-stamp,
+    .note-lightbox-bar .stamp-toggle {
+      color: #FFC7B1;
+      border-color: #FFC7B1;
+      background: rgba(200, 90, 50, 0.24);
+      box-shadow: none;
+    }
+
+    .note-lightbox-bar .stamp-toggle {
+      border-style: dashed;
+      background: transparent;
+    }
+
+    .note-lightbox-bar .stamp-toggle.stamped {
+      border-style: solid;
+      background: rgba(200, 90, 50, 0.3);
+    }
+
+    .note-lightbox-bar .stamp-when {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
     @media (max-width: 480px) {
       .subnav {
         gap: 5px;
@@ -2165,6 +2320,17 @@
 
       .note-thumb {
         max-height: 230px;
+      }
+
+      .wakeup-stamp-overlay {
+        font-size: 12.5px;
+        right: 8px;
+        bottom: 8px;
+      }
+
+      .note-lightbox-bar {
+        font-size: 12px;
+        padding: 7px 11px;
       }
     }
   </style>
@@ -2617,6 +2783,7 @@
   <div id="noteLightbox" class="note-lightbox" style="display: none;" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
     <button id="btnNoteLightboxClose" class="note-lightbox-close" type="button" aria-label="닫기">✕</button>
     <img id="noteLightboxImg" class="note-lightbox-img" alt="사진 확대 보기" />
+    <div id="noteLightboxBar" class="note-lightbox-bar" style="display: none;"></div>
   </div>
 
   <!-- 피드백 알림 안내 -->
@@ -2804,13 +2971,13 @@
           code: '1024',
           feedback: '수·목에 인강 밀리지 않게 챙기고, 금요일 비문학 오답 꼭 확인하자!',
           tasks: [
-            { id: 't1', day: '2026-12-14', cat: '인강', text: '현대시 개념완성 1강 수강', done: true, by: 'student', editedByTeacher: false, updatedAt: '19:10' },
-            { id: 't2', day: '2026-12-15', cat: '독서', text: '인문 지문 2개 구조도 그리기', done: true, by: 'student', editedByTeacher: false, updatedAt: '20:05' },
-            { id: 't3', day: '2026-12-16', cat: '인강', text: '현대시 개념완성 2강 수강', done: true, by: 'student', editedByTeacher: false, updatedAt: '10:15' },
-            { id: 't4', day: '2026-12-16', cat: '어휘', text: '필수 한자성어 20개 암기', done: false, by: 'teacher', editedByTeacher: false, updatedAt: '09:00' },
-            { id: 't5', day: '2026-12-17', cat: '인강', text: '현대시 개념완성 3강 수강', done: false, by: 'student', editedByTeacher: false, updatedAt: '09:00' },
-            { id: 't6', day: '2026-12-18', cat: '독서', text: '과학·기술 지문 2개 풀기', done: false, by: 'student', editedByTeacher: false, updatedAt: '09:00' },
-            { id: 't7', day: '2026-12-19', cat: '모의고사', text: '주간 복습 + 틀린 선지 정리', done: false, by: 'teacher', editedByTeacher: false, updatedAt: '09:00' }
+            { id: 't1', day: '2026-12-14', cat: '인강', text: '현대시 개념완성 1강 수강', done: true, by: 'student', editedByTeacher: false, updatedAt: '19:10', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't2', day: '2026-12-15', cat: '독서', text: '인문 지문 2개 구조도 그리기', done: true, by: 'student', editedByTeacher: false, updatedAt: '20:05', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't3', day: '2026-12-16', cat: '인강', text: '현대시 개념완성 2강 수강', done: true, by: 'student', editedByTeacher: false, updatedAt: '10:15', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't4', day: '2026-12-16', cat: '어휘', text: '필수 한자성어 20개 암기', done: false, by: 'teacher', editedByTeacher: false, updatedAt: '09:00', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't5', day: '2026-12-17', cat: '인강', text: '현대시 개념완성 3강 수강', done: false, by: 'student', editedByTeacher: false, updatedAt: '09:00', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't6', day: '2026-12-18', cat: '독서', text: '과학·기술 지문 2개 풀기', done: false, by: 'student', editedByTeacher: false, updatedAt: '09:00', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't7', day: '2026-12-19', cat: '모의고사', text: '주간 복습 + 틀린 선지 정리', done: false, by: 'teacher', editedByTeacher: false, updatedAt: '09:00', teacherChecked: false, teacherCheckedAt: null }
           ],
           vocab: JSON.parse(JSON.stringify(DEFAULT_VOCAB))
         },
@@ -2821,10 +2988,10 @@
           code: '2048',
           feedback: '인강 밀리지 않게 하루 1강씩만 꾸준히 가자.',
           tasks: [
-            { id: 't8', day: '2026-12-14', cat: '인강', text: '독서 기출분석 3강 완강', done: true, by: 'student', editedByTeacher: false, updatedAt: '18:20' },
-            { id: 't9', day: '2026-12-16', cat: '인강', text: '독서 기출분석 4강 완강', done: true, by: 'student', editedByTeacher: false, updatedAt: '11:05' },
-            { id: 't10', day: '2026-12-16', cat: '모의고사', text: '26학년도 6평 오답 3문항 근거 적기', done: false, by: 'student', editedByTeacher: true, updatedAt: '11:20' },
-            { id: 't11', day: '2026-12-17', cat: '언매·문법', text: '음운 변동 프린트 1회독', done: false, by: 'student', editedByTeacher: false, updatedAt: '09:30' }
+            { id: 't8', day: '2026-12-14', cat: '인강', text: '독서 기출분석 3강 완강', done: true, by: 'student', editedByTeacher: false, updatedAt: '18:20', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't9', day: '2026-12-16', cat: '인강', text: '독서 기출분석 4강 완강', done: true, by: 'student', editedByTeacher: false, updatedAt: '11:05', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't10', day: '2026-12-16', cat: '모의고사', text: '26학년도 6평 오답 3문항 근거 적기', done: false, by: 'student', editedByTeacher: true, updatedAt: '11:20', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't11', day: '2026-12-17', cat: '언매·문법', text: '음운 변동 프린트 1회독', done: false, by: 'student', editedByTeacher: false, updatedAt: '09:30', teacherChecked: false, teacherCheckedAt: null }
           ],
           vocab: JSON.parse(JSON.stringify(DEFAULT_VOCAB))
         },
@@ -2835,9 +3002,9 @@
           code: '3091',
           feedback: '잘하고 있어요! 주말에 고전시가 어휘 한 번 훑어보자.',
           tasks: [
-            { id: 't12', day: '2026-12-15', cat: '문학', text: '고전시가 필수 작품 2편 정리', done: true, by: 'student', editedByTeacher: false, updatedAt: '17:40' },
-            { id: 't13', day: '2026-12-16', cat: '어휘', text: '국어 필수 개념어 15개 체크', done: true, by: 'student', editedByTeacher: false, updatedAt: '11:55' },
-            { id: 't14', day: '2026-12-18', cat: '문학', text: '현대소설 서술상 특징 정리', done: false, by: 'student', editedByTeacher: false, updatedAt: '10:00' }
+            { id: 't12', day: '2026-12-15', cat: '문학', text: '고전시가 필수 작품 2편 정리', done: true, by: 'student', editedByTeacher: false, updatedAt: '17:40', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't13', day: '2026-12-16', cat: '어휘', text: '국어 필수 개념어 15개 체크', done: true, by: 'student', editedByTeacher: false, updatedAt: '11:55', teacherChecked: false, teacherCheckedAt: null },
+            { id: 't14', day: '2026-12-18', cat: '문학', text: '현대소설 서술상 특징 정리', done: false, by: 'student', editedByTeacher: false, updatedAt: '10:00', teacherChecked: false, teacherCheckedAt: null }
           ],
           vocab: JSON.parse(JSON.stringify(DEFAULT_VOCAB))
         }
@@ -2875,6 +3042,10 @@
       let noteUploading = false;
       const noteDrafts = {};
       let wakeupUploading = false;
+      // 선생님 확인 스티커(도장) 저장 중인 항목 키 ('task:<id>' / 'wm:<id>')와
+      // 라이트박스로 크게 보고 있는 기상 미션 id
+      const stampPending = new Set();
+      let lightboxMissionId = null;
 
       function nowTime() {
         const d = new Date();
@@ -3545,6 +3716,8 @@
           done: !!r.done,
           by: r.by_role === 'teacher' ? 'teacher' : 'student',
           editedByTeacher: !!r.edited_by_teacher,
+          teacherChecked: !!r.teacher_checked,
+          teacherCheckedAt: r.teacher_checked_at || null,
           updatedAt: fmtTime(r.updated_at),
           sortOrder: Number(r.sort_order) || 0
         };
@@ -3563,6 +3736,8 @@
           done: !!t.done,
           by_role: t.by === 'teacher' ? 'teacher' : 'student',
           edited_by_teacher: !!t.editedByTeacher,
+          teacher_checked: !!t.teacherChecked,
+          teacher_checked_at: t.teacherCheckedAt || null,
           sort_order: order
         };
       }
@@ -4015,7 +4190,9 @@
             tasks.push({
               id: t.id, student_id: def.id, day: t.day, cat: t.cat, text: t.text,
               done: !!t.done, by_role: t.by === 'teacher' ? 'teacher' : 'student',
-              edited_by_teacher: !!t.editedByTeacher, sort_order: ti + 1
+              edited_by_teacher: !!t.editedByTeacher,
+              teacher_checked: !!t.teacherChecked, teacher_checked_at: t.teacherCheckedAt || null,
+              sort_order: ti + 1
             });
           });
           def.vocab.forEach((v, vi) => {
@@ -4323,6 +4500,30 @@
         timeEl.className = 'task-time';
         timeEl.textContent = task.updatedAt;
         meta.appendChild(timeEl);
+
+        if (isTeacher) {
+          const checked = !!task.teacherChecked;
+          const stampBtn = buildStampToggleEl({
+            checked: checked,
+            pending: stampPending.has('task:' + task.id),
+            labelOn: '확인 완료',
+            labelOff: '확인',
+            title: checked
+              ? ('확인 도장 떼기' + (task.teacherCheckedAt ? ' · ' + stampTimeFull(task.teacherCheckedAt) : ''))
+              : '이 학습 기록에 확인 도장 찍기',
+            onClick: () => { toggleTaskStamp(student, task); }
+          });
+          stampBtn.classList.add('task-stamp-btn');
+          meta.appendChild(stampBtn);
+        } else if (task.teacherChecked) {
+          const wrap = document.createElement('span');
+          wrap.className = 'stamp-readonly';
+          const stampTitle = '선생님 확인' + (task.teacherCheckedAt ? ' · ' + stampTimeFull(task.teacherCheckedAt) : '');
+          wrap.title = stampTitle;
+          wrap.appendChild(buildStampBadgeEl({ label: '선생님 확인', title: stampTitle }));
+          wrap.appendChild(buildStampWhenEl(task.teacherCheckedAt));
+          meta.appendChild(wrap);
+        }
 
         body.appendChild(meta);
 
@@ -4939,8 +5140,10 @@
         const box = document.getElementById('noteLightbox');
         const img = document.getElementById('noteLightboxImg');
         if (!box || !img || !url) return;
+        lightboxMissionId = null;
         img.src = url;
         box.style.display = 'flex';
+        renderLightboxBar();
       }
 
       function closeNoteLightbox() {
@@ -4948,6 +5151,8 @@
         const img = document.getElementById('noteLightboxImg');
         if (box) box.style.display = 'none';
         if (img) img.removeAttribute('src');
+        lightboxMissionId = null;
+        renderLightboxBar();
       }
 
       function buildNoteCommentEl(comment, opts) {
@@ -5274,6 +5479,196 @@
         return (withYear ? (p.y + '년 ') : '') + p.m + '월 ' + p.d + '일 (' + p.dow + ')';
       }
 
+      // ── 선생님 확인 스티커(도장) ─────────────────────────────────────
+      function stampTimeFull(value) {
+        const p = kstParts(value);
+        if (!p) return '';
+        const h12 = p.hh % 12 === 0 ? 12 : p.hh % 12;
+        return p.y + '. ' + p.m + '. ' + p.d + '. ' + (p.hh < 12 ? '오전' : '오후') + ' ' + h12 + ':' + pad2(p.mi);
+      }
+
+      function stampTimeShort(value) {
+        const p = kstParts(value);
+        if (!p) return '';
+        return p.m + '/' + p.d + ' ' + pad2(p.hh) + ':' + pad2(p.mi);
+      }
+
+      function fillStampContent(el, checked, labelChecked, labelUnchecked) {
+        el.textContent = '';
+        const ic = document.createElement('span');
+        ic.className = 'stamp-ic';
+        ic.setAttribute('aria-hidden', 'true');
+        ic.textContent = '✓';
+        el.appendChild(ic);
+        const tx = document.createElement('span');
+        tx.className = 'stamp-tx';
+        tx.textContent = checked ? labelChecked : labelUnchecked;
+        el.appendChild(tx);
+        return el;
+      }
+
+      function buildStampToggleEl(opts) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'stamp-toggle' + (opts.checked ? ' stamped' : '');
+        btn.setAttribute('aria-pressed', opts.checked ? 'true' : 'false');
+        if (opts.title) btn.title = opts.title;
+        if (opts.pending) btn.disabled = true;
+        fillStampContent(btn, opts.checked, opts.labelOn || '확인 완료', opts.labelOff || '확인');
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (opts.pending) return;
+          if (opts.onClick) opts.onClick();
+        });
+        return btn;
+      }
+
+      function buildStampBadgeEl(opts) {
+        const el = document.createElement('span');
+        el.className = 'teacher-stamp' + (opts.extraClass ? (' ' + opts.extraClass) : '');
+        el.setAttribute('role', 'img');
+        el.setAttribute('aria-label', opts.title || '선생님 확인');
+        if (opts.title) el.title = opts.title;
+        fillStampContent(el, true, opts.label || '선생님 확인', '');
+        return el;
+      }
+
+      function buildStampWhenEl(value) {
+        const when = document.createElement('span');
+        when.className = 'stamp-when';
+        when.textContent = value ? (stampTimeShort(value) + ' 확인') : '선생님 확인';
+        return when;
+      }
+
+      async function toggleTaskStamp(student, task) {
+        if (!student || !task) return;
+        if (state.mode !== 'teacher' || !isTeacherUnlocked()) return;
+        const key = 'task:' + task.id;
+        if (stampPending.has(key)) return;
+        stampPending.add(key);
+        const prevChecked = !!task.teacherChecked;
+        const prevAt = task.teacherCheckedAt || null;
+        const nextChecked = !prevChecked;
+        const nextAt = nextChecked ? new Date().toISOString() : null;
+        task.teacherChecked = nextChecked;
+        task.teacherCheckedAt = nextAt;
+        render();
+        try {
+          if (sync.mode !== 'supabase' || !sync.client) {
+            saveStudent(student);
+            showToast(nextChecked ? '학습 기록에 확인 도장을 찍었어요.' : '확인 도장을 뗐어요.');
+            return;
+          }
+          const ok = await runDbWrite('확인 스티커 저장', (c) => c.from('tasks')
+            .update({ teacher_checked: nextChecked, teacher_checked_at: nextAt })
+            .eq('id', task.id));
+          if (!ok) {
+            const target = findStudent(student.id);
+            const item = target ? (target.tasks || []).find((t) => t.id === task.id) : null;
+            if (item) {
+              item.teacherChecked = prevChecked;
+              item.teacherCheckedAt = prevAt;
+            }
+            return;
+          }
+          showToast(nextChecked ? '학습 기록에 확인 도장을 찍었어요.' : '확인 도장을 뗐어요.');
+        } finally {
+          stampPending.delete(key);
+          render();
+        }
+      }
+
+      async function toggleMissionStamp(mission) {
+        if (!mission) return;
+        if (state.mode !== 'teacher' || !isTeacherUnlocked()) return;
+        const key = 'wm:' + mission.id;
+        if (stampPending.has(key)) return;
+        stampPending.add(key);
+        const prevChecked = !!mission.teacher_checked;
+        const prevAt = mission.teacher_checked_at || null;
+        const nextChecked = !prevChecked;
+        const nextAt = nextChecked ? new Date().toISOString() : null;
+        mission.teacher_checked = nextChecked;
+        mission.teacher_checked_at = nextAt;
+        render();
+        try {
+          if (sync.mode !== 'supabase' || !sync.client) {
+            showToast(nextChecked ? '기상 미션에 확인 도장을 찍었어요.' : '확인 도장을 뗐어요.');
+            return;
+          }
+          const ok = await runDbWrite('확인 도장 저장', (c) => c.from('wakeup_missions')
+            .update({ teacher_checked: nextChecked, teacher_checked_at: nextAt })
+            .eq('id', mission.id));
+          if (!ok) {
+            const target = state.wakeupMissions.find((m) => m.id === mission.id);
+            if (target) {
+              target.teacher_checked = prevChecked;
+              target.teacher_checked_at = prevAt;
+            }
+            return;
+          }
+          showToast(nextChecked ? '기상 미션에 확인 도장을 찍었어요.' : '확인 도장을 뗐어요.');
+        } finally {
+          stampPending.delete(key);
+          render();
+        }
+      }
+
+      function renderLightboxBar() {
+        const bar = document.getElementById('noteLightboxBar');
+        const box = document.getElementById('noteLightbox');
+        if (!bar) return;
+        if (!box || box.style.display !== 'flex' || !lightboxMissionId) {
+          bar.style.display = 'none';
+          bar.innerHTML = '';
+          return;
+        }
+        const mission = state.wakeupMissions.find((m) => m.id === lightboxMissionId);
+        if (!mission) {
+          bar.style.display = 'none';
+          bar.innerHTML = '';
+          return;
+        }
+        bar.innerHTML = '';
+        const timeEl = document.createElement('span');
+        timeEl.className = 'lightbox-time';
+        timeEl.textContent = '⏰ ' + fmtKstDateLabel(missionDateOf(mission), false) + ' ' + fmtKstTimeSec(mission.captured_at);
+        bar.appendChild(timeEl);
+
+        const checked = !!mission.teacher_checked;
+        const isTeacher = state.mode === 'teacher' && isTeacherUnlocked();
+        if (isTeacher) {
+          bar.appendChild(buildStampToggleEl({
+            checked: checked,
+            pending: stampPending.has('wm:' + mission.id),
+            labelOn: '확인 완료',
+            labelOff: '확인 도장',
+            title: checked
+              ? ('확인 도장 떼기' + (mission.teacher_checked_at ? ' · ' + stampTimeFull(mission.teacher_checked_at) : ''))
+              : '이 기상 미션에 확인 도장 찍기',
+            onClick: () => { toggleMissionStamp(mission); }
+          }));
+        } else if (checked) {
+          bar.appendChild(buildStampBadgeEl({
+            label: '선생님 확인',
+            title: '선생님 확인' + (mission.teacher_checked_at ? ' · ' + stampTimeFull(mission.teacher_checked_at) : '')
+          }));
+          if (mission.teacher_checked_at) bar.appendChild(buildStampWhenEl(mission.teacher_checked_at));
+        }
+        bar.style.display = 'flex';
+      }
+
+      function openMissionLightbox(mission) {
+        if (!mission || !mission.image_url) return;
+        const box = document.getElementById('noteLightbox');
+        const img = document.getElementById('noteLightboxImg');
+        if (!box || !img) return;
+        lightboxMissionId = mission.id;
+        img.src = mission.image_url;
+        box.style.display = 'flex';
+        renderLightboxBar();
+      }
+
       function missionDateOf(m) {
         if (m && m.mission_date) return m.mission_date;
         const p = kstParts(m && m.captured_at);
@@ -5337,8 +5732,28 @@
         timeEl.textContent = '⏰ ' + fmtKstTimeSec(mission.captured_at);
         headLeft.appendChild(timeEl);
 
+        if (!isTeacher && mission.teacher_checked) {
+          const stampTitle = '선생님 확인' + (mission.teacher_checked_at ? ' · ' + stampTimeFull(mission.teacher_checked_at) : '');
+          const whenEl = buildStampWhenEl(mission.teacher_checked_at);
+          whenEl.title = stampTitle;
+          headLeft.appendChild(whenEl);
+        }
+
         const headRight = document.createElement('div');
         headRight.className = 'note-head-right';
+        if (isTeacher) {
+          const checked = !!mission.teacher_checked;
+          headRight.appendChild(buildStampToggleEl({
+            checked: checked,
+            pending: stampPending.has('wm:' + mission.id),
+            labelOn: '확인 완료',
+            labelOff: '확인',
+            title: checked
+              ? ('확인 도장 떼기' + (mission.teacher_checked_at ? ' · ' + stampTimeFull(mission.teacher_checked_at) : ''))
+              : '이 기상 미션에 확인 도장 찍기',
+            onClick: () => { toggleMissionStamp(mission); }
+          }));
+        }
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'vocab-mini-btn danger';
@@ -5361,8 +5776,20 @@
         img.src = mission.image_url;
         img.alt = '기상 미션 인증 사진';
         thumbBtn.appendChild(img);
-        thumbBtn.addEventListener('click', () => { openNoteLightbox(mission.image_url); });
-        card.appendChild(thumbBtn);
+        thumbBtn.addEventListener('click', () => { openMissionLightbox(mission); });
+
+        const media = document.createElement('div');
+        media.className = 'wakeup-media';
+        media.appendChild(thumbBtn);
+        if (mission.teacher_checked) {
+          const overlayTitle = '선생님 확인' + (mission.teacher_checked_at ? ' · ' + stampTimeFull(mission.teacher_checked_at) : '');
+          media.appendChild(buildStampBadgeEl({
+            label: '선생님 확인',
+            title: overlayTitle,
+            extraClass: 'wakeup-stamp-overlay'
+          }));
+        }
+        card.appendChild(media);
 
         return card;
       }
@@ -5987,6 +6414,7 @@
           btnT.className = 'role-btn active-teacher';
           renderTeacherView();
         }
+        renderLightboxBar();
       }
 
       document.getElementById('btnStudentMode').addEventListener('click', () => { state.mode = 'student'; render(); });
