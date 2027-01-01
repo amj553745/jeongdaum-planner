@@ -2337,6 +2337,333 @@
         padding: 7px 11px;
       }
     }
+
+    /* ── 📷 플래너 사진 자동 인식 ───────────────────────────────── */
+    .photo-import-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .photo-import-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .photo-import-btn.teacher-btn {
+      border-color: var(--teacher);
+      background: var(--teacher-soft);
+      color: var(--teacher);
+    }
+
+    .photo-import-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .photo-import-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .plan-photo-overlay {
+      z-index: 130;
+      padding: 12px;
+    }
+
+    .plan-photo-dialog {
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.25);
+      padding: 16px 16px 14px;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .plan-photo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-photo-title {
+      font-family: 'Hahmlet', serif;
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .plan-photo-close {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border: none;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .plan-photo-note {
+      margin: 10px 0 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .plan-photo-guide {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .plan-photo-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
+    .plan-photo-empty,
+    .plan-photo-loading,
+    .plan-photo-error {
+      padding: 24px 8px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    .plan-photo-error {
+      color: var(--stamp);
+    }
+
+    .plan-photo-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .plan-photo-spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px solid var(--line);
+      border-top-color: var(--accent);
+      animation: planPhotoSpin 0.9s linear infinite;
+    }
+
+    @keyframes planPhotoSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .plan-photo-row {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .plan-photo-row.is-off {
+      opacity: 0.55;
+    }
+
+    .plan-photo-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .plan-photo-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .plan-photo-check input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    .plan-photo-date,
+    .plan-photo-cat,
+    .plan-photo-text {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: 8px;
+      padding: 8px 8px;
+      min-height: 40px;
+      min-width: 0;
+    }
+
+    .plan-photo-date {
+      flex: 1 1 132px;
+      max-width: 170px;
+    }
+
+    .plan-photo-cat {
+      flex: 1 1 108px;
+      max-width: 170px;
+    }
+
+    .plan-photo-text {
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .plan-photo-date:focus,
+    .plan-photo-cat:focus,
+    .plan-photo-text:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .plan-photo-row-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-photo-done-toggle,
+    .plan-photo-del {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .plan-photo-done-toggle.done {
+      border-color: var(--stamp);
+      background: var(--stamp-soft);
+      color: var(--stamp);
+    }
+
+    .plan-photo-del {
+      background: transparent;
+      font-weight: 600;
+    }
+
+    .plan-photo-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .plan-photo-cancel {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .plan-photo-register {
+      min-height: 44px;
+      padding: 10px 16px;
+      flex: 1 1 auto;
+      max-width: 100%;
+    }
+
+    .plan-photo-register:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    @media (max-width: 480px) {
+      .plan-photo-overlay {
+        padding: 8px;
+      }
+
+      .plan-photo-dialog {
+        padding: 14px 12px 12px;
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+      }
+
+      .plan-photo-date {
+        flex: 1 1 128px;
+        max-width: none;
+      }
+
+      .plan-photo-cat {
+        flex: 1 1 104px;
+        max-width: none;
+      }
+
+      .plan-photo-text {
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2459,6 +2786,11 @@
               <button class="primary-btn" type="submit">추가</button>
             </div>
             <div id="quickPresets" class="quick-chips"></div>
+            <div class="photo-import-row">
+              <button id="btnStudentPhotoImport" class="photo-import-btn" type="button">📷 사진으로 불러오기</button>
+              <span class="photo-import-hint">종이 플래너·캡처에서 계획을 읽어 와요</span>
+            </div>
+            <input id="studentPlanImageInput" type="file" accept="image/*" style="display: none;" aria-hidden="true" tabindex="-1" />
           </form>
 
           <div id="batchLecturePanel" class="batch-panel" style="display: none;">
@@ -2701,6 +3033,11 @@
                   <input id="teacherTaskInput" class="text-input" type="text" placeholder="선생님이 학생 계획에 추가할 항목" maxlength="80" />
                   <button class="primary-btn teacher-btn" type="submit">과제 추가</button>
                 </div>
+                <div class="photo-import-row">
+                  <button id="btnTeacherPhotoImport" class="photo-import-btn teacher-btn" type="button">📷 사진으로 불러오기</button>
+                  <span class="photo-import-hint">플래너 사진·캡처에서 과제를 읽어 와요</span>
+                </div>
+                <input id="teacherPlanImageInput" type="file" accept="image/*" style="display: none;" aria-hidden="true" tabindex="-1" />
               </form>
             </div>
 
@@ -2788,6 +3125,23 @@
     <button id="btnNoteLightboxClose" class="note-lightbox-close" type="button" aria-label="닫기">✕</button>
     <img id="noteLightboxImg" class="note-lightbox-img" alt="사진 확대 보기" />
     <div id="noteLightboxBar" class="note-lightbox-bar" style="display: none;"></div>
+  </div>
+
+  <!-- 📷 플래너 사진 자동 인식: 미리보기/수정 -->
+  <div id="planPhotoOverlay" class="lock-overlay plan-photo-overlay" style="display: none;">
+    <div class="plan-photo-dialog" role="dialog" aria-modal="true" aria-labelledby="planPhotoTitle">
+      <div class="plan-photo-head">
+        <h2 id="planPhotoTitle" class="plan-photo-title">📷 사진에서 찾은 계획</h2>
+        <button id="btnPlanPhotoClose" class="plan-photo-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p id="planPhotoNote" class="plan-photo-note" style="display: none;"></p>
+      <p id="planPhotoGuide" class="plan-photo-guide">틀린 글자나 날짜는 고친 뒤 등록하세요.</p>
+      <div id="planPhotoList" class="plan-photo-list"></div>
+      <div class="plan-photo-foot">
+        <button id="btnPlanPhotoCancel" class="reset-link plan-photo-cancel" type="button">취소</button>
+        <button id="btnPlanPhotoRegister" class="primary-btn plan-photo-register" type="button" disabled>선택한 0개 한 번에 등록</button>
+      </div>
+    </div>
   </div>
 
   <!-- 피드백 알림 안내 -->
@@ -4920,6 +5274,348 @@
         });
       }
 
+      // ── 📷 플래너 사진 자동 인식 (Supabase Edge Function: parse-planner-image) ──
+      const PARSE_PLANNER_URL = SUPABASE_URL + '/functions/v1/parse-planner-image';
+      const PLAN_PHOTO_MAX_EDGE = 1600;
+      const PLAN_PHOTO_QUALITY = 0.85;
+      const PLAN_PHOTO_MAX_BASE64 = 6 * 1024 * 1024;
+      const PLAN_PHOTO_TIMEOUT_MS = 30000;
+      let planPhotoState = null; // { role, studentId, phase, items, note, error, controller }
+      let planPhotoSeq = 0;
+
+      function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const raw = String(reader.result || '');
+            const comma = raw.indexOf(',');
+            resolve(comma >= 0 ? raw.slice(comma + 1) : raw);
+          };
+          reader.onerror = () => reject(new Error('file_read_failed'));
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      // 브라우저 Canvas로 긴 변 최대 1600px · JPEG 0.85로 압축해 손글씨가 선명하게 읽히도록 합니다.
+      async function compressPlanPhoto(file) {
+        const img = await blobToImage(file);
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) throw new Error('no_dimensions');
+        const scale = Math.min(1, PLAN_PHOTO_MAX_EDGE / Math.max(w, h));
+        const tw = Math.max(1, Math.round(w * scale));
+        const th = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = tw;
+        canvas.height = th;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('no_canvas');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(img, 0, 0, tw, th);
+        const qualities = [PLAN_PHOTO_QUALITY, 0.75, 0.65, 0.55];
+        let blob = null;
+        for (let i = 0; i < qualities.length; i++) {
+          blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', qualities[i]));
+          if (blob && Math.ceil(blob.size / 3) * 4 <= PLAN_PHOTO_MAX_BASE64) break;
+        }
+        if (!blob) throw new Error('toBlob_failed');
+        const base64 = await blobToBase64(blob);
+        if (base64.length > PLAN_PHOTO_MAX_BASE64) throw new Error('too_large');
+        return { base64: base64, mimeType: 'image/jpeg', width: tw, height: th, bytes: blob.size };
+      }
+
+      function planPhotoIncludedItems() {
+        if (!planPhotoState) return [];
+        return planPhotoState.items.filter((it) =>
+          it.include && /^\d{4}-\d{2}-\d{2}$/.test(String(it.day || '')) && String(it.text || '').trim()
+        );
+      }
+
+      function updatePlanPhotoCount() {
+        const btn = document.getElementById('btnPlanPhotoRegister');
+        if (!btn) return;
+        const n = planPhotoIncludedItems().length;
+        btn.textContent = '선택한 ' + n + '개 한 번에 등록';
+        btn.disabled = n === 0;
+      }
+
+      function buildPlanPhotoRow(item, idx) {
+        const row = document.createElement('div');
+        row.className = 'plan-photo-row' + (item.include ? '' : ' is-off');
+        row.dataset.idx = String(idx);
+
+        const top = document.createElement('div');
+        top.className = 'plan-photo-row-top';
+
+        const checkLabel = document.createElement('label');
+        checkLabel.className = 'plan-photo-check';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!item.include;
+        cb.dataset.action = 'include';
+        cb.setAttribute('aria-label', '등록 포함');
+        const cbText = document.createElement('span');
+        cbText.textContent = '포함';
+        checkLabel.appendChild(cb);
+        checkLabel.appendChild(cbText);
+
+        const dateEl = document.createElement('input');
+        dateEl.type = 'date';
+        dateEl.className = 'plan-photo-date';
+        dateEl.value = item.day || '';
+        dateEl.dataset.action = 'day';
+        dateEl.setAttribute('aria-label', '날짜');
+
+        const catEl = document.createElement('select');
+        catEl.className = 'plan-photo-cat';
+        catEl.dataset.action = 'cat';
+        catEl.setAttribute('aria-label', '카테고리');
+        CATEGORIES.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          if (c === item.cat) opt.selected = true;
+          catEl.appendChild(opt);
+        });
+
+        top.appendChild(checkLabel);
+        top.appendChild(dateEl);
+        top.appendChild(catEl);
+
+        const textEl = document.createElement('input');
+        textEl.type = 'text';
+        textEl.className = 'plan-photo-text';
+        textEl.value = item.text || '';
+        textEl.maxLength = 80;
+        textEl.placeholder = '할 일 내용';
+        textEl.dataset.action = 'text';
+        textEl.setAttribute('aria-label', '할 일 내용');
+
+        const bottom = document.createElement('div');
+        bottom.className = 'plan-photo-row-bottom';
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'plan-photo-done-toggle' + (item.done ? ' done' : '');
+        doneBtn.dataset.action = 'done';
+        doneBtn.setAttribute('aria-pressed', item.done ? 'true' : 'false');
+        doneBtn.textContent = item.done ? '완료 ✓' : '미완료';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'plan-photo-del';
+        delBtn.dataset.action = 'delete';
+        delBtn.textContent = '삭제';
+        bottom.appendChild(doneBtn);
+        bottom.appendChild(delBtn);
+
+        row.appendChild(top);
+        row.appendChild(textEl);
+        row.appendChild(bottom);
+        return row;
+      }
+
+      function renderPlanPhotoModal() {
+        const overlay = document.getElementById('planPhotoOverlay');
+        if (!overlay) return;
+        const st = planPhotoState;
+        if (!st) { overlay.style.display = 'none'; return; }
+        overlay.style.display = 'flex';
+
+        const titleEl = document.getElementById('planPhotoTitle');
+        const noteEl = document.getElementById('planPhotoNote');
+        const guideEl = document.getElementById('planPhotoGuide');
+        const listEl = document.getElementById('planPhotoList');
+        const regBtn = document.getElementById('btnPlanPhotoRegister');
+        const cancelBtn = document.getElementById('btnPlanPhotoCancel');
+
+        if (st.phase === 'loading') {
+          titleEl.textContent = '📷 사진을 읽고 있어요';
+          noteEl.style.display = 'none';
+          noteEl.textContent = '';
+          guideEl.style.display = 'none';
+          listEl.innerHTML = '';
+          const box = document.createElement('div');
+          box.className = 'plan-photo-loading';
+          const sp = document.createElement('div');
+          sp.className = 'plan-photo-spinner';
+          sp.setAttribute('aria-hidden', 'true');
+          const tx = document.createElement('div');
+          tx.textContent = '사진에서 학습 계획을 찾고 있어요. 보통 몇 초 안에 끝나요.';
+          box.appendChild(sp);
+          box.appendChild(tx);
+          listEl.appendChild(box);
+          regBtn.style.display = 'none';
+          cancelBtn.textContent = '취소';
+          cancelBtn.disabled = false;
+          return;
+        }
+
+        if (st.phase === 'error') {
+          titleEl.textContent = '📷 사진을 읽지 못했어요';
+          noteEl.style.display = 'none';
+          noteEl.textContent = '';
+          guideEl.style.display = 'none';
+          listEl.innerHTML = '';
+          const box = document.createElement('div');
+          box.className = 'plan-photo-error';
+          box.textContent = st.error || '사진을 읽지 못했어요. 잠시 후 다시 시도해 주세요.';
+          listEl.appendChild(box);
+          regBtn.style.display = 'none';
+          cancelBtn.textContent = '닫기';
+          cancelBtn.disabled = false;
+          return;
+        }
+
+        titleEl.textContent = '📷 사진에서 찾은 계획';
+        guideEl.style.display = '';
+        guideEl.textContent = '틀린 글자나 날짜는 고친 뒤 등록하세요.';
+        if (st.note) {
+          noteEl.style.display = 'block';
+          noteEl.textContent = 'AI 메모: ' + st.note;
+        } else {
+          noteEl.style.display = 'none';
+          noteEl.textContent = '';
+        }
+        listEl.innerHTML = '';
+        if (!st.items.length) {
+          const box = document.createElement('div');
+          box.className = 'plan-photo-empty';
+          box.textContent = '사진에서 학습 계획을 찾지 못했어요. 글자가 더 잘 보이는 사진으로 다시 시도해 주세요.';
+          listEl.appendChild(box);
+        } else {
+          st.items.forEach((it, idx) => listEl.appendChild(buildPlanPhotoRow(it, idx)));
+        }
+        regBtn.style.display = '';
+        cancelBtn.textContent = '취소';
+        cancelBtn.disabled = false;
+        updatePlanPhotoCount();
+      }
+
+      function closePlanPhotoModal() {
+        planPhotoSeq += 1;
+        if (planPhotoState && planPhotoState.controller) {
+          try { planPhotoState.controller.abort(); } catch (e) {}
+        }
+        planPhotoState = null;
+        const overlay = document.getElementById('planPhotoOverlay');
+        if (overlay) overlay.style.display = 'none';
+      }
+
+      async function handlePlanPhotoFile(file, role) {
+        if (!file) return;
+        if (!/image\//i.test(String(file.type || '')) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(String(file.name || ''))) {
+          showToast('⚠️ 사진 파일만 불러올 수 있어요.');
+          return;
+        }
+        if (file.size > 40 * 1024 * 1024) {
+          showToast('⚠️ 사진 용량이 너무 커요. 다른 사진을 골라 주세요.');
+          return;
+        }
+        const student = getActiveStudent();
+        if (!student) {
+          showToast('⚠️ 학생 화면에서 고유 번호를 먼저 입력해 주세요.');
+          return;
+        }
+        const effectiveRole = (role === 'teacher' && state.mode === 'teacher') ? 'teacher' : 'student';
+        planPhotoSeq += 1;
+        const seq = planPhotoSeq;
+        const controller = new AbortController();
+        planPhotoState = {
+          role: effectiveRole,
+          studentId: student.id,
+          phase: 'loading',
+          items: [],
+          note: '',
+          error: '',
+          controller: controller
+        };
+        renderPlanPhotoModal();
+        const timer = setTimeout(() => { try { controller.abort(); } catch (e) {} }, PLAN_PHOTO_TIMEOUT_MS);
+        try {
+          const prepared = await compressPlanPhoto(file);
+          if (seq !== planPhotoSeq || !planPhotoState) return;
+          const res = await fetch(PARSE_PLANNER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              imageBase64: prepared.base64,
+              mimeType: prepared.mimeType,
+              todayKst: kstTodayKey(),
+              weekDates: DAYS.map((d) => d.key),
+              categories: CATEGORIES
+            }),
+            signal: controller.signal
+          });
+          let data = null;
+          try { data = await res.json(); } catch (e2) { data = null; }
+          if (seq !== planPhotoSeq || !planPhotoState) return;
+          if (!res.ok || !data || !data.ok) {
+            planPhotoState.phase = 'error';
+            planPhotoState.error = (data && data.message)
+              ? String(data.message)
+              : (res.status === 413
+                ? '사진이 너무 큽니다. 조금 더 작은 사진으로 다시 시도해 주세요.'
+                : '사진을 읽지 못했어요. 잠시 후 다시 시도해 주세요.');
+            renderPlanPhotoModal();
+            return;
+          }
+          const todayKey = kstTodayKey();
+          const rawItems = Array.isArray(data.items) ? data.items : [];
+          planPhotoState.items = rawItems.map((it) => ({
+            include: true,
+            day: /^\d{4}-\d{2}-\d{2}$/.test(String(it && it.day || '')) ? String(it.day) : todayKey,
+            cat: CATEGORIES.indexOf(it && it.cat) > -1 ? it.cat : '독서',
+            text: String(it && it.text || '').trim().slice(0, 80),
+            done: !!(it && it.done)
+          }));
+          planPhotoState.note = String(data.note || '').trim().slice(0, 300);
+          planPhotoState.phase = 'list';
+          renderPlanPhotoModal();
+        } catch (e) {
+          if (seq !== planPhotoSeq || !planPhotoState) return;
+          planPhotoState.phase = 'error';
+          planPhotoState.error = (e && e.name === 'AbortError')
+            ? '인식이 오래 걸려 멈췄어요. 잠시 후 다시 시도해 주세요.'
+            : '사진을 읽지 못했어요. JPG·PNG·WEBP 사진으로 다시 시도해 주세요.';
+          renderPlanPhotoModal();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function registerPlanPhotoItems() {
+        if (!planPhotoState || planPhotoState.phase !== 'list') return;
+        const selected = planPhotoIncludedItems();
+        if (!selected.length) {
+          showToast('등록할 항목을 선택해 주세요.');
+          return;
+        }
+        const student = state.students.find((s) => s.id === planPhotoState.studentId);
+        if (!student) {
+          showToast('⚠️ 학생 정보를 찾을 수 없어요. 화면을 새로고침한 뒤 다시 시도해 주세요.');
+          return;
+        }
+        const role = planPhotoState.role === 'teacher' ? 'teacher' : 'student';
+        let order = nextTaskSortOrder(student);
+        const stamp = nowTime();
+        const newTasks = selected.map((it) => ({
+          id: newId('t'),
+          day: it.day,
+          cat: CATEGORIES.indexOf(it.cat) > -1 ? it.cat : '독서',
+          text: String(it.text || '').trim().slice(0, 80),
+          done: !!it.done,
+          by: role,
+          editedByTeacher: false,
+          updatedAt: stamp,
+          sortOrder: order++
+        }));
+        newTasks.forEach((t) => student.tasks.push(t));
+        persistTasks(student, newTasks);
+        closePlanPhotoModal();
+        render();
+        showToast(newTasks.length + '개 계획을 한 번에 등록했어요.');
+      }
+
       // ── 오답노트: 사진 업로드 + 댓글 피드백 ───────────────────────
       function extFromFile(file) {
         const type = String((file && file.type) || '').toLowerCase();
@@ -6758,6 +7454,85 @@
         persistTask(student, newTask);
         render();
       });
+
+      // ── 📷 플래너 사진 자동 인식: 버튼·파일 선택·모달 이벤트 ──
+      (function bindPlanPhotoEvents() {
+        const pairs = [
+          ['btnStudentPhotoImport', 'studentPlanImageInput', 'student'],
+          ['btnTeacherPhotoImport', 'teacherPlanImageInput', 'teacher']
+        ];
+        pairs.forEach(([btnId, inputId, role]) => {
+          const trigger = document.getElementById(btnId);
+          const input = document.getElementById(inputId);
+          if (!trigger || !input) return;
+          trigger.addEventListener('click', () => { input.click(); });
+          input.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            handlePlanPhotoFile(file, role);
+          });
+        });
+        const overlay = document.getElementById('planPhotoOverlay');
+        const listEl = document.getElementById('planPhotoList');
+        if (listEl) {
+          listEl.addEventListener('input', (e) => {
+            const t = e.target;
+            if (!planPhotoState || planPhotoState.phase !== 'list' || !t || !t.dataset) return;
+            const row = t.closest ? t.closest('.plan-photo-row') : null;
+            if (!row) return;
+            const idx = Number(row.dataset.idx);
+            const it = planPhotoState.items[idx];
+            if (!it) return;
+            const action = t.dataset.action;
+            if (action === 'text') { it.text = t.value; updatePlanPhotoCount(); }
+            else if (action === 'day') { it.day = t.value; updatePlanPhotoCount(); }
+            else if (action === 'cat') { it.cat = t.value; }
+          });
+          listEl.addEventListener('change', (e) => {
+            const t = e.target;
+            if (!planPhotoState || planPhotoState.phase !== 'list' || !t || !t.dataset) return;
+            const row = t.closest ? t.closest('.plan-photo-row') : null;
+            if (!row) return;
+            const idx = Number(row.dataset.idx);
+            const it = planPhotoState.items[idx];
+            if (!it) return;
+            const action = t.dataset.action;
+            if (action === 'include') {
+              it.include = !!t.checked;
+              row.classList.toggle('is-off', !it.include);
+              updatePlanPhotoCount();
+            } else if (action === 'day') { it.day = t.value; updatePlanPhotoCount(); }
+            else if (action === 'cat') { it.cat = t.value; }
+          });
+          listEl.addEventListener('click', (e) => {
+            const actBtn = e.target && e.target.closest ? e.target.closest('button[data-action]') : null;
+            if (!actBtn || !planPhotoState || planPhotoState.phase !== 'list') return;
+            const row = actBtn.closest('.plan-photo-row');
+            if (!row) return;
+            const idx = Number(row.dataset.idx);
+            const it = planPhotoState.items[idx];
+            if (!it) return;
+            const action = actBtn.dataset.action;
+            if (action === 'done') {
+              it.done = !it.done;
+              actBtn.classList.toggle('done', it.done);
+              actBtn.setAttribute('aria-pressed', it.done ? 'true' : 'false');
+              actBtn.textContent = it.done ? '완료 ✓' : '미완료';
+            } else if (action === 'delete') {
+              planPhotoState.items.splice(idx, 1);
+              renderPlanPhotoModal();
+            }
+          });
+        }
+        const closeBtn = document.getElementById('btnPlanPhotoClose');
+        if (closeBtn) closeBtn.addEventListener('click', closePlanPhotoModal);
+        const cancelBtn = document.getElementById('btnPlanPhotoCancel');
+        if (cancelBtn) cancelBtn.addEventListener('click', closePlanPhotoModal);
+        const regBtn = document.getElementById('btnPlanPhotoRegister');
+        if (regBtn) regBtn.addEventListener('click', registerPlanPhotoItems);
+        if (overlay) overlay.addEventListener('click', (e) => { if (e.target === overlay) closePlanPhotoModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && planPhotoState) closePlanPhotoModal(); });
+      })();
 
       // ── 한자 훈음 자동 생성 ─────────────────────────────────────────
       // HANJA_HUN: 중·고교 한문 교육용 기초 한자 1,800자(위키낱말사전 「부록:한문 교육용 기초 한자 1800」)
