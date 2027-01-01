@@ -1268,13 +1268,17 @@
 
     .teacher-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
+    }
+
+    .teacher-grid > section {
+      min-width: 0;
     }
 
     @media (min-width: 740px) {
       .teacher-grid {
-        grid-template-columns: 290px 1fr;
+        grid-template-columns: 290px minmax(0, 1fr);
         align-items: start;
       }
     }
